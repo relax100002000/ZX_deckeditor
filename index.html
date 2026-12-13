@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ja">
+	<head>
+		<meta charset="UTF-8" />
+		<!-- ==== Force-reload local JS / CSS / HTML on every visit (no browser cache) ==== -->
+		<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+		<meta http-equiv="Pragma" content="no-cache" />
+		<meta http-equiv="Expires" content="0" />
+		<meta name="referrer" content="no-referrer" />
+		<script>
+			(function(){
+				var v = '?v=' + Date.now();
+				document.write('<script src="js/card_info.js' + v + '"><\/script>');
+				document.write('<script src="js/zx_common.js' + v + '"><\/script>');
+				document.write('<script src="js/ban_list.js' + v + '"><\/script>');
+				document.write('<script src="js/function.js' + v + '"><\/script>');
+			})();
+		</script>
+		<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+		<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+		<title>Z/X Deck Builder</title>
+	</head>
+	<style>
+		input[type=checkbox] { height: 18px; width: 18px; }
+		img {
+			border-style: solid;
+			border-width: 1px;
+			border-radius: 8px;
+		}
+		* { font-size: 16px; font-family: sans-serif; }
+		input[type="file"] {
+			position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+			overflow: hidden; clip: rect(0,0,0,0); border: 0;
+		}
+		button, .custom-file-upload {
+			height: 50px;
+			background-color: white;
+			color: black;
+			text-align: center;
+			text-decoration: none;
+			display: inline-block;
+			font-size: 16px;
+			margin: 4px 2px;
+			border-style: solid;
+			border-width: 1px;
+			border-radius: 10px;
+			cursor: pointer;
+		}
+		canvas { width: 205px !important; height: 205px !important; }
+		button.small-btn { height: 26px; padding: 0 10px; font-size: 14px; line-height: 24px; border-radius: 6px; margin: 2px; vertical-align: middle; }
+		span, input[type='checkbox'] { user-select: none; cursor: pointer; }
+		span { display: inline-block; vertical-align: middle; line-height: normal; margin-top: -10px; }
+		textarea { width: 80%; height: 60%; }
+
+		.zone-title { font-weight: bold; cursor: default; margin-top: 0px; }
+		.zone-count { cursor: default; margin-top: 0px; color: #666; }
+		.zone-count.ok { color: #2e7d32; }
+		.zone-count.ng { color: #c62828; }
+		.deck-slot { cursor: pointer; margin-right: 1px; margin-bottom: 1px; }
+
+		#window-container, #window-container-list, #window-container-code, #window-container-comment {
+			display: none;
+			position: fixed;
+			left: 0; top: 0;
+			width: 100%; height: 100%;
+			background-color: rgba(0,0,0,0.5);
+			z-index: 2000;
+		}
+		#window-pop {
+			background: white;
+			margin: 20px;
+			overflow: auto;
+			border-radius: 20px;
+			max-height: calc(100% - 40px);
+		}
+		#window-pop-list {
+			background: white;
+			margin: 50px 15%;
+			overflow: auto;
+			border-radius: 20px;
+			max-height: calc(100% - 100px);
+		}
+		#window-pop-code, #window-pop-comment {
+			background: white;
+			margin: 50px 30%;
+			overflow: auto;
+			border-radius: 20px;
+			max-height: calc(100% - 100px);
+		}
+		.window-content { margin: 30px; }
+		.view-row { margin-bottom: 14px; }
+		.view-row img { margin: 2px; border-radius: 10px; }
+		.view-title { font-weight: bold; margin: 6px 0; display: block; }
+
+		/* === Dark Mode Toggle Button === */
+		#darkModeToggle {
+			cursor: pointer;
+			background: transparent;
+			border: 1px solid #888;
+			border-radius: 6px;
+			padding: 2px 10px;
+			height: 24px;
+			line-height: 18px;
+			font-size: 14px;
+			margin-left: 8px;
+			user-select: none;
+			vertical-align: middle;
+		}
+		#darkModeToggle:hover { background: rgba(0,0,0,0.08); }
+
+		/* === big_pic lock indicator (when ALT is held) === */
+		body.bigpic-locked #cardinformation {
+			outline: 3px solid #ffb300;
+			outline-offset: 2px;
+			box-shadow: 0 0 16px rgba(255, 179, 0, 0.65);
+		}
+		body.bigpic-locked #cardinformation::before {
+			content: "🔒 LOCKED — release ALT to unlock";
+			position: absolute;
+			top: -28px; left: 0;
+			background: #ffb300;
+			color: #000;
+			font-weight: 700;
+			font-size: 12px;
+			padding: 3px 8px;
+			border-radius: 4px;
+			z-index: 1000;
+			pointer-events: none;
+			white-space: nowrap;
+		}
+		#bigPicHint {
+			display: inline-block;
+			font-size: 11px;
+			color: #555;
+			background: #fff8e1;
+			border: 1px solid #ffd54f;
+			border-radius: 4px;
+			padding: 2px 6px;
+			margin: 4px 0 4px 8px;
+			vertical-align: middle;
+			user-select: none;
+		}
+		.alt-lock-tip {
+			display: inline-block;
+			font-size: 12px;
+			color: #b26a00;
+			background: #fff8e1;
+			border: 1px dashed #ffb300;
+			border-radius: 4px;
+			padding: 1px 6px;
+			margin: 0 6px;
+			vertical-align: middle;
+		}
+		#infoTable td { padding: 3px 5px; vertical-align: top; }
+		#infoTable { font-size: 14px; }
+		#infoTable td, #infoTable span { font-size: 14px; }
+		.zone-count .ok, #deckDetail .ok { color: #2e7d32; font-weight: bold; }
+		.zone-count .ng, #deckDetail .ng { color: #c62828; font-weight: bold; }
+		body.dark-mode .zone-count .ok, body.dark-mode #deckDetail .ok { color: #81c784; }
+		body.dark-mode .zone-count .ng, body.dark-mode #deckDetail .ng { color: #ff8a80; }
+		.zx-icon { display: inline-block; margin: 1px 2px; padding: 0 6px; border-radius: 9px; font-size: 12px; color: #fff; background: #777; }
+		.zx-icon-ig { background: #4e79a7; } .zx-icon-lr { background: #59a14f; } .zx-icon-vb { background: #e15759; }
+		.zx-icon-evol { background: #b07aa1; } .zx-icon-start { background: #edc948; color: #333; }
+		img.card-img { object-fit: contain; background: rgba(0,0,0,0.04); }
+		img.card-img[src$="empty.jpg"] { object-fit: fill; }
+		#resultRow0, #resultRow1 { white-space: nowrap; }
+		#bigPicArt { width: 358px; text-align: center; font-size: 13px; color: #333; padding: 2px 0 4px; }
+		#bigPicArt b, #bigPicArt span { font-size: 13px; margin-top: 0; }
+		#bigPicArt .bigPicArtCount { color: #b8860b; font-weight: bold; }
+		body.dark-mode #bigPicArt { color: #ddd; }
+		body.dark-mode #bigPicArt .bigPicArtCount { color: #f0c040; }
+		#deckDetail .ng { color: #c62828; font-weight: bold; }
+		#infoTable .label { width: 95px; white-space: nowrap; }
+		.color-chip {
+			display: inline-block; width: 12px; height: 12px; border-radius: 3px;
+			margin: 0 4px 0 0; vertical-align: -1px; border: 1px solid rgba(0,0,0,0.3);
+		}
+
+		/* === Dark Mode Theme === */
+		body.dark-mode { background-color: #1a1a1a; color: #e6e6e6; }
+		body.dark-mode, body.dark-mode * { color: #e6e6e6; }
+		body.dark-mode a { color: #4da3ff; }
+		body.dark-mode a:visited { color: #b48bff; }
+		body.dark-mode button, body.dark-mode .custom-file-upload {
+			background-color: #2f2f2f; color: #e6e6e6; border-color: #555;
+		}
+		body.dark-mode button:hover, body.dark-mode .custom-file-upload:hover { background-color: #3d3d3d; }
+		body.dark-mode select, body.dark-mode input[type="text"], body.dark-mode textarea {
+			background-color: #2a2a2a; color: #e6e6e6; border: 1px solid #555;
+		}
+		body.dark-mode #window-pop, body.dark-mode #window-pop-list,
+		body.dark-mode #window-pop-code, body.dark-mode #window-pop-comment {
+			background: #242424; color: #e6e6e6;
+		}
+		body.dark-mode #cardinformation { background-color: #242424 !important; border-color: #555 !important; }
+		body.dark-mode #cardinformation table, body.dark-mode #cardinformation td { border-color: #555 !important; }
+		body.dark-mode img { border-color: #555; }
+		body.dark-mode #bigPicHint, body.dark-mode .alt-lock-tip { color: #ffd54f; background: #3a2e00; border-color: #c79100; }
+		body.dark-mode .zone-count.ng { color: #ff8a80; }
+		body.dark-mode .zone-count.ok { color: #81c784; }
+		body.dark-mode .zone-count { color: #aaa; }
+	</style>
+	<body>
+		<script>
+			// === Dark Mode: 早期套用,避免畫面閃爍 ===
+			try {
+				var saved = localStorage.getItem('zx_dark_mode');
+				var wantDark = false;
+				if (saved === '1') wantDark = true;
+				else if (saved === null && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) wantDark = true;
+				if (wantDark) document.body.classList.add('dark-mode');
+			} catch(e) {}
+		</script>
+
+		<div id='cardinformation' style='border: solid; border-width: 2px; position: absolute; z-index: 999; background-color: white; visibility: hidden; margin: 150px 0px 0px 40px;'>
+			<span id="bigPicHint" title="Hold ALT to keep this preview open and frozen on the current card.">💡 Hold <b>ALT</b> to lock this preview · release to unlock<br>🖼 Click the card = add / choose a parallel art (SR・SP・SSP…) · from the deck: change that card's art<br>🖼 ALT+click a card in the deck = change the art of that card</span>
+			<img id="cross" width="30px" height="30px" style='border-style: none; float: right; margin: 4px 6px 0 0; cursor: pointer;' src="img/cancel_icon.png" onclick="if(!window.bigPicLocked) $('#cardinformation').css('visibility', 'hidden');" onmouseover="if(!window.bigPicLocked) $('#cardinformation').css('visibility', 'hidden');">
+			<table>
+				<tr>
+					<td style="vertical-align: top;">
+						<img width="358px" height="500px" id="big_pic" class="card-img" style="border-radius: 18px; cursor: pointer;" alt="" src="img/empty.jpg" onclick="onBigPicClick(this)">
+						<div id="bigPicArt"></div>
+					</td>
+					<td style="vertical-align: top;">
+						<table id="infoTable" width="380px" border="1" style="border: solid; border-width: 1px; border-collapse: collapse;"></table>
+					</td>
+				</tr>
+			</table>
+		</div>
+
+		<span style="position: absolute; top: 8px; left: 8px; cursor: default;">
+			<button id="darkModeToggle" type="button" onclick="toggleDarkMode()" title="切換黑暗模式">🌙 Dark</button>
+			<span class="alt-lock-tip" title="Hold ALT to lock the card preview window. Click the preview to list the parallel arts of that card; ALT+click a card in the deck to change its art.">🔒 Hold <b>ALT</b> = lock card preview</span>
+			※Right-click in the deck can add existing card.
+			<br>Deck List
+			<select id="selectDeck" onchange="selectDeck();">
+				<option value="">--Select Deck--</option>
+			</select>
+			<button class="small-btn" onclick="hideInfo(); openCodeWindow();">Add</button>
+			<button class="small-btn" onclick="hideInfo(); deletedecklist();">Delete</button>
+		</span>
+
+		<table width="1850px" style="margin-top: 56px;">
+			<tr>
+				<td style="vertical-align: top; width: 950px;" oncontextmenu="return false;">
+					<table>
+						<tr>
+							<td><div><canvas id="levelChart"></canvas></div></td>
+							<td><div><canvas id="colorChart"></canvas></div></td>
+							<td><div><canvas id="triggerChart"></canvas></div></td>
+						</tr>
+					</table>
+
+					<table style="margin-bottom: 8px;"><tr>
+						<td style="vertical-align: top; padding-right: 14px;">
+							<span class="zone-title">デュナミス</span>
+							<span class="zone-count" id="dynaCount">0 / 16</span>
+							<div id="dynaZone" style="margin-top: 4px;"></div>
+						</td>
+						<td style="vertical-align: top;">
+							<span class="zone-title">プレイヤー</span>
+							<span class="zone-count" id="playerCount">0 / 1</span>
+							<div id="playerZone" style="margin-top: 4px;"></div>
+						</td>
+					</tr></table>
+					<span class="zone-title">メインデッキ</span>
+					<span class="zone-count" id="deckCount">0 / 50</span>
+					<br>
+					<span class="zone-count" id="deckDetail" style="margin-top: 4px; font-size: 14px;"></span>
+					<div id="deckZone" style="margin-top: 4px;"></div>
+					<div style="margin-top: 10px;">
+						<span>官方網站: </span><a target="_blank" href="https://www.zxtcg.com/">Z/X -Zillions of enemy X- 公式サイト</a> <span style="color:#b8860b;">(2026/10 からメンテナンス中)</span>
+						<br>
+						<span>卡片資料來源: </span><a target="_blank" href="https://wikiwiki.jp/zxtcg/">Z/X -ゼクス- Wiki</a> (現在はテスト用サンプルのみ)
+						<br>
+						<span>構築ルール: </span>メインデッキ50枚・同名4枚まで・イグニッションアイコン20枚ちょうど・ライフリカバリー／ヴォイドブリンガー各4枚まで・デュナミス16枚まで・プレイヤー1枚まで・封神／伝説指定
+					</div>
+				</td>
+				<td style="vertical-align: top;">
+					<button onclick="hideInfo(); cleardeck();">Clear Deck</button>
+					<button onclick="hideInfo(); openWindow('view');">Deck View</button>
+					<button onclick="hideInfo(); openWindow('list');">Card List</button>
+					<button onclick="hideInfo(); openCommentManager();">Comment</button>
+					<button onclick="hideInfo(); openCodeWindow();">Deck Code</button>
+					<button style="margin-left: 120px;" onclick="showVersion();">About</button>
+					<br><br>
+					<input type="checkbox" id="t_zx" checked><span onclick="clickSpan(this)">ゼクス </span>&ensp;
+					<input type="checkbox" id="t_event" checked><span onclick="clickSpan(this)">イベント </span>&ensp;
+					<input type="checkbox" id="t_player" checked><span onclick="clickSpan(this)">プレイヤー </span>&ensp;
+					<input type="checkbox" id="t_extra" checked><span onclick="clickSpan(this)">エクストラ／シフト </span>
+					&emsp;
+					<span style="margin-top:0;cursor:default;">コスト</span>
+					<select id="selectCost">
+						<option value="0">--All--</option>
+						<option value="00">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
+						<option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option>
+						<option value="10">10+</option>
+					</select>
+					<br><br>
+					<input type="checkbox" id="c_red" checked><span onclick="clickSpan(this)"><i class="color-chip" style="background:#e04848"></i>赤 </span>&ensp;
+					<input type="checkbox" id="c_blue" checked><span onclick="clickSpan(this)"><i class="color-chip" style="background:#3f8fe0"></i>青 </span>&ensp;
+					<input type="checkbox" id="c_white" checked><span onclick="clickSpan(this)"><i class="color-chip" style="background:#d8d2b8"></i>白 </span>&ensp;
+					<input type="checkbox" id="c_black" checked><span onclick="clickSpan(this)"><i class="color-chip" style="background:#5b4a78"></i>黒 </span>&ensp;
+					<input type="checkbox" id="c_green" checked><span onclick="clickSpan(this)"><i class="color-chip" style="background:#3daa55"></i>緑 </span>&ensp;
+					<input type="checkbox" id="c_none" checked><span onclick="clickSpan(this)"><i class="color-chip" style="background:#9a9a9a"></i>無色 </span>
+					<br><br>
+					<span style="margin-top:0;cursor:default;">収録</span>
+					<select id="selectSeries" onchange="onSeriesChange();" style="max-width: 300px;"><option value="0">--All 収録--</option></select>
+					<span id="loadingMsg" style="margin-top:0;cursor:default;color:#b8860b;font-size:13px;"></span>
+					&emsp;
+					<span style="margin-top:0;cursor:default;">弾</span>
+					<select id="selectTitle" style="max-width: 420px;"><option value="0">--All 弾--</option></select>
+					<br><br>
+					<span style="margin-top:0;cursor:default;">種族</span>
+					<select id="selectRace"><option value="0">--All 種族--</option></select>
+					&emsp;
+					<span style="margin-top:0;cursor:default;">アイコン</span>
+					<select id="selectIcon"><option value="0">--All アイコン--</option></select>
+					&emsp;
+					<span style="margin-top:0;cursor:default;">商品</span>
+					<select id="selectProduct" style="max-width: 300px;"><option value="0">--All Product--</option></select>
+					<br><br>
+					<span style="margin-top:0;cursor:default;">キーワード検索</span> <input type="text" id="textsearch" size="51" placeholder="カード名 / テキスト / 種族 / 番号 (スペースでAND検索)">
+					&emsp;
+					Sort
+					<select id="selectSort" onchange="search();">
+						<option value="0">番号順</option>
+						<option value="1">種類→コスト順</option>
+						<option value="2">色順</option>
+						<option value="3">パワー順 (高い順)</option>
+					</select>
+					<br><br>
+					<button onclick="search();">Search</button>&emsp;&emsp;<button onclick="checkall();">Select All</button>&emsp;&emsp;<button onclick="uncheckall();">Clear All</button>
+					<br><br>
+					Total: <span id="totalCard" style="cursor: default; margin-top: 0px;">0</span>
+					<br><br>
+					Page: <span style="cursor: default; margin-top: 0px;" id="page"></span>
+					<table>
+						<tr>
+							<td rowspan="2">
+								<img id="larrow" style="cursor: pointer; border: none;" height="172px" src="img/larrow.png" onclick="changePage('back')">
+							</td>
+							<td style="height: 180px; vertical-align: bottom;" id="resultRow0"></td>
+							<td rowspan="2">
+								<img id="rarrow" style="cursor: pointer; border: none;" height="172px" src="img/rarrow.png" onclick="changePage('next')">
+							</td>
+						</tr>
+						<tr>
+							<td style="height: 180px; vertical-align: bottom;" id="resultRow1"></td>
+						</tr>
+					</table>
+				</td>
+			</tr>
+		</table>
+
+		<div id="window-container-list">
+			<div id="window-pop-list">
+				<div id="decklist" class="window-content"></div>
+			</div>
+		</div>
+
+		<div id="window-container-code">
+			<div id="window-pop-code">
+				<div id="deckcode" style="text-align: center;" class="window-content">
+					Deck Title
+					<br><br>
+					<input style="width: 80%;" type="text" id="deckTitle" value="Simple Deck" maxlength="64">
+					<br><br>
+					Deck Code
+					<br><br>
+					<textarea style="height: 300px;" id="textCode" rows="4" cols="50"></textarea>
+					<div id="deckStr">&emsp;</div>
+					<br>
+					<div style="display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 10px; max-width: 430px; margin: 0 auto;">
+						<button style="width: 200px; margin: 0;" onclick="downloadDeck();">Download Deck</button>
+						<label for="fileinput" class="custom-file-upload" style="width: 200px; height: 50px; box-sizing: border-box; padding: 0; margin: 0; display: inline-flex; align-items: center; justify-content: center;">Upload Deck</label>
+						<input style="display: none;" id="fileinput" type="file" accept=".csv,.txt"/>
+						<button style="width: 200px; margin: 0;" onclick="copyClipboard();">Copy to clipboard</button>
+						<button style="width: 200px; margin: 0;" onclick="loadFromCode();">Load code</button>
+						<button style="width: 410px; margin: 0;" onclick="addDecklist();">Add to deck list</button>
+						<button id="resetAllDecksBtn" style="width: 410px; margin: 0; background-color: #c0392b; color: #fff; border: 2px solid #962d22; font-weight: bold;" onclick="resetAllDecks();" title="Delete every saved deck (cannot be undone)">Reset all saved decks</button>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div id="window-container-comment">
+			<div id="window-pop-comment">
+				<div id="commentcode" style="text-align: center;" class="window-content">
+					Comment Profile (JSON)
+					<br><br>
+					<textarea style="height: 300px;" id="textCommentCode" rows="4" cols="50"></textarea>
+					<div id="commentStr">&emsp;</div>
+					<br>
+					<div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 430px; margin: 0 auto;">
+						<button style="width: 200px; margin: 0;" onclick="downloadCommentBlob();">Download Comment</button>
+						<label for="commentFileinput" class="custom-file-upload" style="width: 200px; height: 50px; box-sizing: border-box; padding: 0; margin: 0; display: inline-flex; align-items: center; justify-content: center;">Upload Comment</label>
+						<input style="display: none;" id="commentFileinput" type="file" accept=".json,.txt"/>
+						<button style="width: 200px; margin: 0;" onclick="copyCommentClipboard();">Copy to clipboard</button>
+						<button style="width: 200px; margin: 0;" onclick="applyCommentText();">Apply JSON</button>
+						<button style="width: 410px; margin: 0; background-color: #c0392b; color: #fff; border: none;" onclick="resetAllComments();" title="Delete every saved comment (cannot be undone)">Reset all comments</button>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div id="window-container">
+			<div id="window-pop">
+				<div class="window-content" id="deckView"></div>
+			</div>
+		</div>
+	</body>
+</html>
