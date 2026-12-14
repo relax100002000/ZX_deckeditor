@@ -403,6 +403,19 @@ document.addEventListener('error', function(e) {
 	img.setAttribute('src', makePlaceholder(c));
 }, true);
 
+// 搜尋結果用縮圖 (real/xxx → thumb/xxx，其餘用原圖)
+function cardThumbSrc(card)
+{
+	if(card && /^real\//.test(card[SRC] || ""))
+	{
+		var t = card.slice();
+		t[SRC] = card[SRC].replace(/^real\//, "thumb/");
+		var src = IMG_BASE + t[SRC];
+		if(!failedSrc[src]) { srcCard[src] = card; return src; }
+	}
+	return cardImgSrc(card);
+}
+
 function makePlaceholder(card)
 {
 	var pk = card[ID] + "|" + card[SRC];
@@ -525,7 +538,7 @@ function showrdeck()
 	for(var i = 0; i < PAGE_SIZE; i++)
 	{
 		var idx = page * PAGE_SIZE + i;
-		if(idx < rdeckArr.length) $("#rdeck_" + i).attr("src", cardImgSrc(rdeckArr[idx])).attr("alt", rdeckArr[idx][ID]);
+		if(idx < rdeckArr.length) $("#rdeck_" + i).attr("src", cardThumbSrc(rdeckArr[idx])).attr("alt", rdeckArr[idx][ID]);
 		else $("#rdeck_" + i).attr("src", "img/empty.jpg").attr("alt", "");
 	}
 	applyDarkModeImages();
@@ -549,7 +562,7 @@ function changePage(x)
 
 function kindIdx(c) { var i = KIND_ORDER.indexOf(c[KIND]); return i == -1 ? 99 : i; }
 function colorIdx(c) { var i = COLOR_ORDER.indexOf(colorKey(c)); return i == -1 ? 99 : i; }
-function costNum(c) { return c[COST] === "" ? 99 : parseInt(c[COST], 10); }
+function costNum(c) { var n = parseInt(c[COST], 10); return c[COST] === "" ? 99 : (isNaN(n) ? 98 : n); }
 function powerNum(c) { return c[POWER] === "" ? -1 : parseInt(c[POWER], 10); }
 function idKey(c) { return c[ID].replace(/\d+/g, function(d) { return ("0000" + d).slice(-4); }); }
 function cmpId(a, b) { var x = idKey(a), y = idKey(b); return x < y ? -1 : (x > y ? 1 : 0); }
@@ -717,6 +730,33 @@ function getLegendColor()
 	return document.body.classList.contains('dark-mode') ? '#e6e6e6' : 'rgb(0, 0, 0)';
 }
 
+// 圓餅圖各區塊上顯示數量
+const sliceCountPlugin = {
+	id: 'sliceCount',
+	afterDatasetsDraw: function(chart) {
+		var ctx = chart.ctx;
+		chart.data.datasets.forEach(function(ds, di) {
+			var meta = chart.getDatasetMeta(di);
+			if(meta.hidden) return;
+			meta.data.forEach(function(arc, i) {
+				var v = ds.data[i];
+				if(!v || !chart.getDataVisibility(i)) return;
+				var p = arc.tooltipPosition();
+				ctx.save();
+				ctx.font = "bold 12px sans-serif";
+				ctx.textAlign = "center";
+				ctx.textBaseline = "middle";
+				ctx.lineWidth = 3;
+				ctx.strokeStyle = "rgba(0,0,0,0.65)";
+				ctx.fillStyle = "#fff";
+				ctx.strokeText(String(v), p.x, p.y);
+				ctx.fillText(String(v), p.x, p.y);
+				ctx.restore();
+			});
+		});
+	}
+};
+
 function makeDoughnut(id, labels, colors)
 {
 	return new Chart(document.getElementById(id), {
@@ -725,6 +765,7 @@ function makeDoughnut(id, labels, colors)
 			labels: labels,
 			datasets: [{ data: labels.map(function(){ return 0; }), backgroundColor: colors, hoverOffset: 4 }]
 		},
+		plugins: [sliceCountPlugin],
 		options: {
 			plugins: {
 				legend: { display: true, labels: { color: getLegendColor(), font: { size: 11 }, boxWidth: 12 } }
@@ -860,6 +901,7 @@ function showInfotable(c)
 	str += infoRow("色", colorChip(c) + escapeHtml(c[COLOR] || "無"));
 	if(c[COST] !== "") str += infoRow("コスト", escapeHtml(c[COST]));
 	if(c[POWER] !== "") str += infoRow("パワー", escapeHtml(c[POWER]));
+	if(c[LIFE]) str += infoRow("ライフ", escapeHtml(c[LIFE]));
 	if(c[RACE]) str += infoRow("種族", raceList(c).map(function(f) { return "[" + escapeHtml(f) + "]"; }).join(" "));
 	if(c[ICON]) str += infoRow("アイコン", iconList(c).map(function(x) { return "<span class='zx-icon zx-icon-" + x + "'>" + escapeHtml(ICON_NAME[x] || x) + "</span>"; }).join(" "));
 	var banHtml = banInfoHtml(c);
@@ -884,7 +926,8 @@ function formatText(t)
 {
 	return t.split("<br>").map(function(line) {
 		var s = escapeHtml(line);
-		s = s.replace(/(\[(?:自|常|起|☆|S|Zo|Lv)\])/g, "<b style='color:#1565c0'>$1</b>");
+		s = s.replace(/(\[(?:自|常|起|☆|S|Zo|Lv)\]|≪(?:自|常|起|S|イベント|ゼロオプティマ|○)≫)/g, "<b style='color:#1565c0'>$1</b>");
+		s = s.replace(/(《(?:赤|青|白|黒|緑|無)\d+》)/g, "<b style='color:#c77700'>$1</b>");
 		s = s.replace(/(【(?:有効|誘発|効果|コスト)】)/g, "<b style='color:#6a1b9a'>$1</b>");
 		return s;
 	}).join("<br>");
@@ -1304,12 +1347,17 @@ function showVersion()
 	str += "Z/X -Zillions of enemy X- Deck Builder\n";
 	str += "(based on WIXOSS_deckeditor by ZZZ)\n";
 	str += "\n";
-	str += "20261126 v0.10 (beta)\n";
+	str += "20261214 v1.01\n";
+	str += "1.圓餅圖各區塊顯示張數、篩選區「商品」獨立一行\n";
+	str += "\n20261213 v1.00\n";
+	str += "1.全カード収録：Z/X カードリスト (haronomagia.com/zxcard) の 287 商品・17059 枚 (パラレル／ホロは異圖)\n";
+	str += "2.封神／伝説指定を同サイトの備考欄から取得、マーカー篩選、搜尋結果は縮圖、ライフ表示\n";
+	str += "\n20261126 v0.10 (beta)\n";
 	str += "1.First release：介面・篩選・構築ルール檢查\n";
 	str += "2.カードデータ：テスト用サンプル (公式サイト メンテナンス中のため、復旧後に全カードを収録予定)\n";
 	str += "3.構築ルール：デッキ50枚・同名4枚・IG20枚ちょうど・LR/VB各4枚まで・デュナミス16枚・プレイヤー1枚・封神/伝説指定\n";
 	str += "\n";
-	str += "資料來源: Z/X -ゼクス- Wiki (wikiwiki.jp/zxtcg)\n";
+	str += "資料來源: Z/X カードリスト (haronomagia.com/zxcard)\n";
 	alert(str);
 }
 

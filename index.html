@@ -11,6 +11,7 @@
 			(function(){
 				var v = '?v=' + Date.now();
 				document.write('<script src="js/card_info.js' + v + '"><\/script>');
+				document.write('<script src="js/series_info.js' + v + '"><\/script>');
 				document.write('<script src="js/zx_common.js' + v + '"><\/script>');
 				document.write('<script src="js/ban_list.js' + v + '"><\/script>');
 				document.write('<script src="js/function.js' + v + '"><\/script>');
@@ -269,9 +270,9 @@
 					<span class="zone-count" id="deckDetail" style="margin-top: 4px; font-size: 14px;"></span>
 					<div id="deckZone" style="margin-top: 4px;"></div>
 					<div style="margin-top: 10px;">
-						<span>官方網站: </span><a target="_blank" href="https://www.zxtcg.com/">Z/X -Zillions of enemy X- 公式サイト</a> <span style="color:#b8860b;">(2026/10 からメンテナンス中)</span>
+						<span>官方網站: </span><a target="_blank" href="https://www.zxtcg.com/">Z/X -Zillions of enemy X- 公式サイト</a> 
 						<br>
-						<span>卡片資料來源: </span><a target="_blank" href="https://wikiwiki.jp/zxtcg/">Z/X -ゼクス- Wiki</a> (現在はテスト用サンプルのみ)
+						<span>卡片資料來源: </span><a target="_blank" href="https://haronomagia.com/zxcard/">Z/X カードリスト</a> (カード画像も同サイト)
 						<br>
 						<span>構築ルール: </span>メインデッキ50枚・同名4枚まで・イグニッションアイコン20枚ちょうど・ライフリカバリー／ヴォイドブリンガー各4枚まで・デュナミス16枚まで・プレイヤー1枚まで・封神／伝説指定
 					</div>
@@ -287,7 +288,8 @@
 					<input type="checkbox" id="t_zx" checked><span onclick="clickSpan(this)">ゼクス </span>&ensp;
 					<input type="checkbox" id="t_event" checked><span onclick="clickSpan(this)">イベント </span>&ensp;
 					<input type="checkbox" id="t_player" checked><span onclick="clickSpan(this)">プレイヤー </span>&ensp;
-					<input type="checkbox" id="t_extra" checked><span onclick="clickSpan(this)">エクストラ／シフト </span>
+					<input type="checkbox" id="t_extra" checked><span onclick="clickSpan(this)">エクストラ／シフト </span>&ensp;
+					<input type="checkbox" id="t_marker"><span onclick="clickSpan(this)">マーカー </span>
 					&emsp;
 					<span style="margin-top:0;cursor:default;">コスト</span>
 					<select id="selectCost">
@@ -316,7 +318,7 @@
 					&emsp;
 					<span style="margin-top:0;cursor:default;">アイコン</span>
 					<select id="selectIcon"><option value="0">--All アイコン--</option></select>
-					&emsp;
+					<br><br>
 					<span style="margin-top:0;cursor:default;">商品</span>
 					<select id="selectProduct" style="max-width: 300px;"><option value="0">--All Product--</option></select>
 					<br><br>
