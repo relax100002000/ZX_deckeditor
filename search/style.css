@@ -168,3 +168,5 @@ body.dockOpen{padding-bottom:72vh}
 .loadbtn{border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:12px;cursor:pointer}
 .loadbtn.on{background:var(--accent-weak);border-color:var(--accent)}
 .loadbtn:disabled{cursor:default;opacity:.8}
+/* 手機：牌組列展開時縮小高度，避免擋住卡片庫 */
+@media (max-width:700px),(max-height:520px){#dockPanel{max-height:36vh}body.dockOpen{padding-bottom:calc(36vh + 56px)}}

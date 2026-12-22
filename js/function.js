@@ -1349,7 +1349,9 @@ function showVersion()
 	str += "Z/X -Zillions of enemy X- Deck Builder\n";
 	str += "(based on WIXOSS_deckeditor by ZZZ)\n";
 	str += "\n";
-	str += "20261222 v1.03\n";
+	str += "20261222 v1.04\n";
+	str += "1.手機版牌組列展開時縮小高度\n";
+	str += "\n20261222 v1.03\n";
 	str += "1.修正ホロ版等縮圖不存在的卡圖讀不出來（改讀原圖）\n";
 	str += "\n";
 	str += "20261222 v1.02\n";
