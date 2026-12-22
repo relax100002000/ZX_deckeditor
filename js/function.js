@@ -397,6 +397,8 @@ document.addEventListener('error', function(e) {
 	var img = e.target;
 	if(!img || img.tagName !== 'IMG') return;
 	var src = img.getAttribute('src') || "";
+	// 縮圖讀不到 → 改讀原圖
+	if(src.indexOf("/images/thumb/") != -1) { failedSrc[src] = true; img.setAttribute('src', src.replace("/images/thumb/", "/images/real/")); return; }
 	var c = srcCard[src];
 	if(!c) return;
 	failedSrc[src] = true;
@@ -406,7 +408,7 @@ document.addEventListener('error', function(e) {
 // 搜尋結果用縮圖 (real/xxx → thumb/xxx，其餘用原圖)
 function cardThumbSrc(card)
 {
-	if(card && /^real\//.test(card[SRC] || ""))
+	if(card && /^real\//.test(card[SRC] || "") && !/_h\.jpg$/.test(card[SRC]))
 	{
 		var t = card.slice();
 		t[SRC] = card[SRC].replace(/^real\//, "thumb/");
@@ -1346,6 +1348,9 @@ function showVersion()
 	var str = "";
 	str += "Z/X -Zillions of enemy X- Deck Builder\n";
 	str += "(based on WIXOSS_deckeditor by ZZZ)\n";
+	str += "\n";
+	str += "20261222 v1.03\n";
+	str += "1.修正ホロ版等縮圖不存在的卡圖讀不出來（改讀原圖）\n";
 	str += "\n";
 	str += "20261222 v1.02\n";
 	str += "1.search/ 卡片搜尋頁 (可安裝成 App)：收録分類別載入、搜尋語法、異圖切換、底部可收合牌組列 (與 index.html 共用牌組)\n";

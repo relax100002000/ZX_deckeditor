@@ -41,6 +41,10 @@ Z/X -Zillions of enemy X- 的組牌器，以 WIXOSS_deckeditor 系列（WIXOSS �
 2. `python tools/build_data.py <zx_raw.json 路徑>` → 重新產生 `data/zx_*.js`、`js/series_info.js`、`js/ban_list.js`
 
 ## Release note
+20261222 v1.03
+1. 修正搜尋結果與 search 頁部分卡圖讀不出來：ホロ版卡圖（_h）網站沒有縮圖，改用原圖；任何縮圖讀不到時自動改讀原圖
+2. search 頁快取版本更新為 zxsearch-v3
+
 20261222 v1.02
 1. 新增 search/index.html：手機友善的卡片搜尋頁（可安裝成 App，上方有「返回 Card Search」連結與安裝 App 按鈕）；搜尋語法、篩選面板（種類／色／コスト／パワー／種族／アイコン／指定／弾）、異圖切換、註解（與組牌器共用）
 2. 搜尋頁卡片資料依收錄分類載入（data/zx_*.js 約 16MB，預設只載入最新的イグニッションパック，篩選面板最上方可選要載入的收錄分類；牌組用到的收錄會自動載入）

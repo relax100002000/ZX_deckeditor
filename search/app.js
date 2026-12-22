@@ -8,9 +8,18 @@ function el(id){ return document.getElementById(id); }
 function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 function norm(s){ return String(s).normalize('NFKC').toUpperCase(); }
 function srcUrl(p){ return /^https?:/.test(p) ? p : IMG_BASE + p; }
-function thumbOf(c){ return srcUrl(String(c[SRC] || '').replace(/^real\//, 'thumb/')); }
+// 縮圖：real/xxx → thumb/xxx（ホロ版 _h 沒有縮圖，用原圖）
+function toThumb(p){ p = String(p || ''); return /_h\.jpg$/.test(p) ? p : p.replace(/^real\//, 'thumb/'); }
+function thumbOf(c){ return srcUrl(toThumb(c[SRC])); }
 function fullOf(c){ return srcUrl(c[SRC] || ''); }
-function thumbPath(p){ return srcUrl(String(p || '').replace(/^real\//, 'thumb/')); }
+function thumbPath(p){ return srcUrl(toThumb(p)); }
+// 縮圖讀不到時改讀原圖
+document.addEventListener('error', function(e){
+	var img = e.target;
+	if(!img || img.tagName !== 'IMG') return;
+	var s = img.getAttribute('src') || '';
+	if(s.indexOf('/images/thumb/') != -1) img.setAttribute('src', s.replace('/images/thumb/', '/images/real/'));
+}, true);
 
 /* ===== 卡片資料（動態載入） ===== */
 var SERIES_LIST = (typeof SERIES !== 'undefined') ? SERIES : [];
