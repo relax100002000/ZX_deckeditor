@@ -1347,6 +1347,9 @@ function showVersion()
 	str += "Z/X -Zillions of enemy X- Deck Builder\n";
 	str += "(based on WIXOSS_deckeditor by ZZZ)\n";
 	str += "\n";
+	str += "20261222 v1.02\n";
+	str += "1.search/ 卡片搜尋頁 (可安裝成 App)：收録分類別載入、搜尋語法、異圖切換、底部可收合牌組列 (與 index.html 共用牌組)\n";
+	str += "\n";
 	str += "20261214 v1.01\n";
 	str += "1.圓餅圖各區塊顯示張數、篩選區「商品」獨立一行\n";
 	str += "\n20261213 v1.00\n";
