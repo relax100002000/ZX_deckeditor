@@ -383,9 +383,10 @@ function renderActive(){
 	el('activeChips').innerHTML = html;
 	var b = el('filterBadge'); b.hidden = !n; b.textContent = n;
 }
+function banCls(c){ var b = banOf(c); return b == '封神指定' ? ' banned' : (b ? ' banned2' : ''); }
 function cardTile(x, i){
 	var c = x.c, dn = deckCopies(c);
-	return '<button class="card" data-idx="' + i + '"><div class="imgwrap"><img loading="lazy" decoding="async" src="' + esc(thumbOf(c)) + '" alt="">' + (dn ? '<span class="inDeck">×' + dn + '</span>' : '') + '</div>' +
+	return '<button class="card" data-idx="' + i + '"><div class="imgwrap' + banCls(c) + '"><img loading="lazy" decoding="async" src="' + esc(thumbOf(c)) + '" alt="">' + (dn ? '<span class="inDeck">×' + dn + '</span>' : '') + '</div>' +
 		'<div class="cap"><div class="cid">' + esc(c[ID]) + '</div><div class="cname">' + esc(c[NAME]) + '</div></div></button>';
 }
 var RES = [];
