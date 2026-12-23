@@ -1349,6 +1349,9 @@ function showVersion()
 	str += "Z/X -Zillions of enemy X- Deck Builder\n";
 	str += "(based on WIXOSS_deckeditor by ZZZ)\n";
 	str += "\n";
+	str += "20261223 v1.07\n";
+	str += "1.移除英語版カード (P44／P45 英語版 67 枚，日本語版に対応カードあり)\n";
+	str += "\n";
 	str += "20261222 v1.05\n";
 	str += "1.搜尋頁卡片庫：禁止卡加紅色實線框、制限卡加橘色虛線框\n";
 	str += "\n20261222 v1.04\n";

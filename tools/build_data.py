@@ -43,6 +43,9 @@ def clean_text(t):
 def img_path(p):
 	return re.sub(r"^\./images/", "", p or "")
 
+# 英語版（P44 英語版、P45 英語版 等）不收錄：日版都有對應卡，且英文卡名會讓同名 4 枚檢查失效
+raw["series"] = [x for x in raw["series"] if "英語版" not in x[2]]
+
 # ---- 1. 依弾コード決定所屬分類 (同一弾コード出現在多個分類時，以張數多者為準) ----
 pcount = collections.defaultdict(collections.Counter)
 pname = collections.defaultdict(collections.Counter)
@@ -124,7 +127,7 @@ for i, (gname, fname, _) in enumerate(GROUPS):
 		f.write("\n});\n")
 	print(fname, len(r), "cards,", sum(len(v) for v in alts[i].values()), "alts")
 
-set_names = {p: pname[p].most_common(1)[0][0] for p in pcount}
+set_names = {p: pname[p].most_common(1)[0][0] for p in pcount}  # (英語版は上で除外済み)
 with open(os.path.join(ROOT, "js", "series_info.js"), "w", encoding="utf-8", newline="\n") as f:
 	f.write("// 自動生成 (tools/build_data.py)：Z/X カードリスト (haronomagia.com/zxcard) %s 取得\n" % fetched)
 	f.write("// 収録分類：[名稱, [弾コード...], 資料檔, [弾コード接頭字母...]]\n")

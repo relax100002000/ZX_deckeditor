@@ -4,7 +4,7 @@ Author: ZZZ
 
 Z/X -Zillions of enemy X- 的組牌器，以 WIXOSS_deckeditor 系列（WIXOSS → WWB → WS）為基礎改寫。
 
-> 卡片資料與卡圖來自 [Z/X カードリスト](https://haronomagia.com/zxcard/)（287 商品、17059 張，2026/12/13 取得）。
+> 卡片資料與卡圖來自 [Z/X カードリスト](https://haronomagia.com/zxcard/)（285 商品、16992 張，2026/12/13 取得；不收錄英語版）。
 
 ## 使用方式
 直接用瀏覽器開啟 `index.html`。
@@ -41,6 +41,10 @@ Z/X -Zillions of enemy X- 的組牌器，以 WIXOSS_deckeditor 系列（WIXOSS �
 2. `python tools/build_data.py <zx_raw.json 路徑>` → 重新產生 `data/zx_*.js`、`js/series_info.js`、`js/ban_list.js`
 
 ## Release note
+20261223 v1.07
+1. 移除英語版卡片（P44 英語版、P45 英語版，共 67 張）：日版都有對應卡，且英文卡名會讓同名 4 枚檢查失效（同一張卡可放 4 張日版＋4 張英文版）
+2. `tools/build_data.py` 之後重建資料時自動排除英語版
+
 20261223 v1.06
 1.search/ 卡片搜尋頁：卡片詳細頁可左右滑切換上一張／下一張(往左滑＝下一張、往右滑＝上一張；短距離、上下或斜向滑動不會切換)
 
