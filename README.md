@@ -41,6 +41,9 @@ Z/X -Zillions of enemy X- 的組牌器，以 WIXOSS_deckeditor 系列（WIXOSS �
 2. `python tools/build_data.py <zx_raw.json 路徑>` → 重新產生 `data/zx_*.js`、`js/series_info.js`、`js/ban_list.js`
 
 ## Release note
+20261224 v1.08
+1. search/：卡圖讀取失敗時自動重試（隔 1.5／4／8 秒，仍失敗則捲回畫面時再試），修正手機快速滑動時部分卡圖讀不出來
+
 20261223 v1.07
 1. 移除英語版卡片（P44 英語版、P45 英語版，共 67 張）：日版都有對應卡，且英文卡名會讓同名 4 枚檢查失效（同一張卡可放 4 張日版＋4 張英文版）
 2. `tools/build_data.py` 之後重建資料時自動排除英語版
