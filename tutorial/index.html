@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Z/X ゼクス 新手教學</title>
+<meta name="description" content="Z/X -Zillions of enemy X- 繁體中文新手教學：勝負條件、構築、場地、回合流程、戰鬥、イグニッション，附互動練習。">
+<style>
+:root{
+	--bg:#f6f7fb; --card:#ffffff; --text:#1d2130; --sub:#5f6578; --line:#e1e4ee; --accent:#3f6fe0; --accent2:#e0574a;
+	--soft:#eef2ff; --ok:#2e9d5b; --warn:#d08a12; --bad:#d64545;
+	--red:#e04848; --blue:#3f8fe0; --white:#cdbf8f; --black:#6a5a8a; --green:#3daa55; --none:#9a9a9a;
+	--shadow:0 6px 22px rgba(20,30,60,.08);
+}
+body.dark{
+	--bg:#14161d; --card:#1e2130; --text:#e9ebf3; --sub:#a0a6ba; --line:#2f3346; --accent:#7f9cff; --accent2:#ff7d6e;
+	--soft:#262b44; --shadow:0 6px 22px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 "Noto Sans TC","Microsoft JhengHei","PingFang TC","Hiragino Sans",system-ui,sans-serif;}
+a{color:var(--accent)}
+header.hero{background:linear-gradient(120deg,#1b2a5b,#3b2a6b 45%,#6a2a4a);color:#fff;padding:42px 20px 34px;position:relative;overflow:hidden}
+header.hero .bar{position:absolute;inset:auto 0 0 0;height:6px;background:linear-gradient(90deg,var(--red),var(--blue),var(--white),var(--black),var(--green))}
+.hero-in{max-width:1080px;margin:0 auto}
+.hero h1{margin:0 0 6px;font-size:34px;letter-spacing:1px}
+.hero p{margin:0;opacity:.9}
+.hero .tools{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--text);padding:7px 14px;border-radius:10px;cursor:pointer;font:inherit;font-size:14px;text-decoration:none}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.hero .btn{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35);color:#fff}
+.wrap{max-width:1080px;margin:0 auto;padding:24px 16px 60px;display:grid;grid-template-columns:220px 1fr;gap:26px}
+nav.toc{position:sticky;top:14px;align-self:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 10px;box-shadow:var(--shadow);font-size:14px}
+nav.toc b{display:block;padding:2px 8px 6px;color:var(--sub);font-size:12px;letter-spacing:1px}
+nav.toc a{display:block;padding:5px 8px;border-radius:8px;color:var(--text);text-decoration:none}
+nav.toc a:hover,nav.toc a.on{background:var(--soft);color:var(--accent)}
+main{min-width:0}
+main section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin-bottom:22px;box-shadow:var(--shadow)}
+h2{margin:0 0 12px;font-size:23px;display:flex;align-items:center;gap:10px}
+h2 .no{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--accent);color:#fff;font-size:15px}
+h3{margin:18px 0 8px;font-size:18px}
+p{margin:8px 0}
+.jp{font-family:"Hiragino Sans","Yu Gothic","Meiryo",sans-serif}
+.tip{background:var(--soft);border-left:4px solid var(--accent);padding:10px 14px;border-radius:8px;margin:12px 0}
+.tip.warn{border-color:var(--warn)}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:8px 8px;text-align:left;vertical-align:top}
+th{color:var(--sub);font-weight:600;font-size:13px;white-space:nowrap}
+td:first-child{min-width:8.5em}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.kind{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.kind b{display:block}
+.kind small{color:var(--sub)}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;background:var(--soft);color:var(--accent);margin-left:6px;vertical-align:middle}
+.tag.dyna{background:#f3e8ff;color:#7a3db8}
+body.dark .tag.dyna{background:#3a2a52;color:#d3b3ff}
+.tag.out{background:#fff1e0;color:#a35c00}
+body.dark .tag.out{background:#4a3412;color:#ffc77a}
+ol.steps{counter-reset:s;list-style:none;padding:0;margin:10px 0}
+ol.steps li{counter-increment:s;position:relative;padding:6px 0 6px 40px}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:7px;width:28px;height:28px;border-radius:50%;background:var(--soft);color:var(--accent);display:grid;place-items:center;font-weight:700;font-size:14px}
+
+/* 盤面 */
+.board-wrap{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:start}
+.board{display:grid;grid-template-columns:repeat(3,92px);grid-template-rows:repeat(3,92px);gap:8px;padding:12px;border-radius:16px;background:linear-gradient(160deg,#25304f,#1c2238)}
+.sq{border-radius:12px;background:#3a4568;border:2px solid transparent;position:relative;cursor:pointer;display:grid;place-items:center;color:#fff;font-size:13px;text-align:center;user-select:none;transition:transform .08s}
+.sq:active{transform:scale(.96)}
+.sq.ps{background:#4e3c6e}
+.sq .lab{position:absolute;top:4px;left:6px;font-size:10px;opacity:.75}
+.sq .unit{width:62px;height:62px;border-radius:10px;display:grid;place-items:center;font-weight:700;line-height:1.2;font-size:12px;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+.unit.me{background:#3f8fe0}
+.unit.me.sleep{transform:rotate(90deg);background:#2f6bb0}
+.unit.op{background:#e04848}
+.unit.pl{background:#f2f2f2;color:#333;font-size:11px}
+.sq.can{border-color:#55e08a;box-shadow:inset 0 0 0 3px rgba(85,224,138,.35)}
+.sq.tgt{border-color:#ffb020;box-shadow:inset 0 0 0 3px rgba(255,176,32,.45)}
+.sq.sel{border-color:#fff}
+.board-side .modes{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.mode.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.legend span{display:inline-flex;align-items:center;gap:6px;margin-right:14px;font-size:14px}
+.legend i{width:14px;height:14px;border-radius:4px;display:inline-block}
+#boardMsg{min-height:52px}
+
+/* 回合 */
+.phases{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.ph{flex:1 1 130px;border:1px solid var(--line);border-radius:12px;padding:10px;cursor:pointer;text-align:center;background:var(--card)}
+.ph small{display:block;color:var(--sub);font-size:12px}
+.ph.on{border-color:var(--accent);background:var(--soft)}
+#phaseBox{border:1px dashed var(--line);border-radius:12px;padding:12px 16px;min-height:110px}
+
+/* 計算器 / 模擬 */
+.calc{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin:8px 0}
+.calc label{display:flex;flex-direction:column;font-size:13px;color:var(--sub)}
+.calc input,.calc select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);width:130px}
+.result{margin-top:8px;padding:10px 14px;border-radius:10px;background:var(--soft);font-weight:600}
+.sim{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:12px 0}
+.zone{border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center;min-height:90px}
+.zone b{display:block;font-size:13px;color:var(--sub)}
+.zone .n{font-size:26px;font-weight:800}
+.cards{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:4px}
+.mini{width:22px;height:30px;border-radius:4px;background:#8892b0;display:inline-grid;place-items:center;font-size:10px;color:#fff;font-weight:700}
+.mini.ig{background:linear-gradient(135deg,#ff9a2e,#e0574a)}
+.mini.back{background:repeating-linear-gradient(45deg,#3b4a7a,#3b4a7a 4px,#45578f 4px,#45578f 8px)}
+#simLog{max-height:190px;overflow:auto;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg)}
+#simLog div{padding:2px 0;border-bottom:1px dashed var(--line)}
+.reveal{font-weight:700}
+.reveal.ig{color:var(--accent2)}
+
+/* 用語 / 測驗 */
+#gloss{width:100%;font:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text)}
+.q{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}
+.q .opts{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.q button.opt{text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--text);padding:7px 12px;border-radius:9px;cursor:pointer;font:inherit;font-size:15px}
+.q button.opt.right{border-color:var(--ok);background:rgba(46,157,91,.12)}
+.q button.opt.wrong{border-color:var(--bad);background:rgba(214,69,69,.1)}
+.q .exp{display:none;margin-top:8px;font-size:14px;color:var(--sub)}
+.q.done .exp{display:block}
+#score{font-weight:700}
+footer{max-width:1080px;margin:0 auto;padding:0 16px 40px;color:var(--sub);font-size:13px}
+
+@media (max-width:860px){
+	.wrap{grid-template-columns:minmax(0,1fr)}
+	table{display:block;overflow-x:auto}
+	nav.toc{position:static;display:flex;flex-wrap:wrap;gap:2px}
+	nav.toc b{width:100%}
+	.board-wrap,.grid2{grid-template-columns:1fr}
+	.board{grid-template-columns:repeat(3,84px);grid-template-rows:repeat(3,84px);justify-content:center}
+	.sim{grid-template-columns:repeat(3,1fr)}
+	main section{padding:18px 16px}
+	.hero h1{font-size:27px}
+}
+</style>
+</head>
+<body>
+<header class="hero">
+	<div class="hero-in">
+		<h1>Z/X <span class="jp">ゼクス</span> 新手教學</h1>
+		<p>從零開始認識 <span class="jp">Z/X -Zillions of enemy X-</span>：勝負條件、構築、場地、回合流程、戰鬥與イグニッション，附互動練習。</p>
+		<div class="tools">
+			<a class="btn" href="../index.html">組牌器</a>
+			<a class="btn" href="../search/">卡片搜尋</a>
+			<button class="btn" id="themeBtn" type="button">🌙 深色模式</button>
+		</div>
+	</div>
+	<div class="bar"></div>
+</header>
+
+<div class="wrap">
+<nav class="toc" id="toc">
+	<b>目錄</b>
+	<a href="#s1">1. 遊戲目標</a>
+	<a href="#s2">2. 卡片種類</a>
+	<a href="#s3">3. 構築規則</a>
+	<a href="#s4">4. 場地與區域</a>
+	<a href="#s5">5. 開局準備</a>
+	<a href="#s6">6. 回合流程</a>
+	<a href="#s7">7. 戰鬥</a>
+	<a href="#s8">8. 傷害與イグニッション</a>
+	<a href="#s9">9. 其他規則</a>
+	<a href="#s10">10. 新手打法</a>
+	<a href="#s11">11. 用語表</a>
+	<a href="#s12">12. 小測驗</a>
+</nav>
+
+<main>
+<section id="s1">
+	<h2><span class="no">1</span>遊戲目標</h2>
+	<p>Z/X 是兩人對戰的集換式卡牌遊戲。玩家扮演持有卡片裝置的「プレイヤー」，召喚名為「<span class="jp">ゼクス</span>」的角色在 3×3 的棋盤上戰鬥。</p>
+	<p>以下任一條成立的玩家<b>輸掉遊戲</b>：</p>
+	<ul>
+		<li><b>ライフ歸零</b>：自己的ライフ區沒有卡。</li>
+		<li><b>牌庫和墓地都空了</b>：デッキ和トラッシュ都沒有卡（只是牌庫抽完不會輸，會觸發「リロード」）。</li>
+	</ul>
+	<div class="tip">一句話記住：<b>讓ゼクス走到對手的プレイヤー旁邊，打他的本體，削光 4 點ライフ。</b>被打的一方會得到「チャージ」，下回合能用來反撲——這是 Z/X 最有特色的地方。</div>
+</section>
+
+<section id="s2">
+	<h2><span class="no">2</span>卡片種類</h2>
+	<p>卡片分成三大類：放在<b>牌組（デッキ）</b>裡的、放在<b>デュナミス</b>（牌組外的特殊區）裡的，以及<b>另外放</b>的。</p>
+	<div class="grid2">
+		<div class="kind"><b class="jp">ゼクス<span class="tag">牌組</span></b><small>主力角色，有コスト與パワー。放上棋盤（登場）後可以攻擊。</small></div>
+		<div class="kind"><b class="jp">イベント<span class="tag">牌組</span></b><small>一次性效果卡，用完進墓地。戰鬥中雙方都有時機使用。</small></div>
+		<div class="kind"><b class="jp">アセンション<span class="tag">牌組</span></b><small>只能放在自己的プレイヤースクエア，有シールド；自己回合開始（リブートフェイズ）時會被破壞，是暫時的守護。</small></div>
+		<div class="kind"><b class="jp">ゼクス エクストラ<span class="tag dyna">デュナミス</span></b><small>放在デュナミスの強力ゼクス。每回合只能從デュナミス打 1 張エクストラ。</small></div>
+		<div class="kind"><b class="jp">シフト<span class="tag dyna">デュナミス</span></b><small>疊在指定的ゼクス上面，讓它多出卡名、效果、顏色、種族。每回合 1 次，場上同時只能有 1 張自己的シフト。</small></div>
+		<div class="kind"><b class="jp">イベント エクストラ<span class="tag dyna">デュナミス</span></b><small>デュナミス版的イベント，用完會表向き放回デュナミス。每回合 1 次。</small></div>
+		<div class="kind"><b class="jp">アセンション エクストラ<span class="tag dyna">デュナミス</span></b><small>デュナミス版的アセンション，<b>整場遊戲只能打 1 次</b>。</small></div>
+		<div class="kind"><b class="jp">ゼクス オーバーブースト<span class="tag dyna">上半部在デュナミス</span></b><small>分上下兩半的大型ゼクス。它在場上時，持有者不會受到傷害。</small></div>
+		<div class="kind"><b class="jp">プレイヤー<span class="tag out">另外放</span></b><small>代表你自己，放在自己的プレイヤースクエア，最多 1 張（可以不帶）。</small></div>
+		<div class="kind"><b class="jp">プレイヤー エクストラ<span class="tag out">另外放</span></b><small>和プレイヤー背對背疊在一起的強化版プレイヤー，不算在デュナミスの 16 張裡。</small></div>
+		<div class="kind"><b class="jp">マーカー<span class="tag out">另外放</span></b><small>トークン、カウンター、リンク等標記，張數不限，不放進牌組。</small></div>
+	</div>
+</section>
+
+<section id="s3">
+	<h2><span class="no">3</span>構築規則</h2>
+	<table>
+		<tr><th>區域</th><th>規定</th></tr>
+		<tr><td class="jp">メインデッキ</td><td><b>剛好 50 張</b>；同名卡最多 4 張</td></tr>
+		<tr><td>イグニッションアイコン</td><td>牌組裡<b>剛好 20 張</b>有イグニッションアイコン的卡</td></tr>
+		<tr><td class="jp">ライフリカバリー<br>ヴォイドブリンガー<br>オーバードライブ</td><td>各最多 4 張，而且<b>都算在上面那 20 張裡</b>。<br>例：放 3 張ライフリカバリー＋2 張ヴォイドブリンガー，其他 IG 卡就要剛好 15 張。</td></tr>
+		<tr><td class="jp">デュナミス</td><td><b>最多 16 張</b>（可以不用）；同名最多 4 張。只能放ゼクス エクストラ、シフト、イベント エクストラ、アセンション エクストラ、オーバーブースト上半部</td></tr>
+		<tr><td class="jp">プレイヤー</td><td>牌組外 1 張；另外可帶 1 張プレイヤー エクストラ（或オーバーブースト下半部）</td></tr>
+		<tr><td class="jp">マーカー</td><td>張數不限</td></tr>
+	</table>
+	<div class="tip">プレイヤー、各種エクストラ、シフト<b>不能放進メインデッキ</b>。組牌器會自動幫你分區並檢查這些規則。</div>
+</section>
+
+<section id="s4">
+	<h2><span class="no">4</span>場地與區域</h2>
+	<h3>スクエア（3×3 棋盤，雙方共用）</h3>
+	<p>中間那一直排的上下兩格是<b>プレイヤースクエア</b>（各放一方的プレイヤー），其他 7 格是ノーマルスクエア。<b>相鄰只算上下左右，斜角不算</b>。每格最多一隻ゼクス。</p>
+
+	<div class="board-wrap">
+		<div class="board" id="board"></div>
+		<div class="board-side">
+			<b>互動練習</b>：先選模式，再點格子。
+			<div class="modes">
+				<button class="btn mode on" data-m="me">放我方ゼクス</button>
+				<button class="btn mode" data-m="sleep">切換スリープ</button>
+				<button class="btn mode" data-m="op">放對手ゼクス</button>
+				<button class="btn mode" data-m="clear">清除</button>
+				<button class="btn" id="boardReset">重置</button>
+			</div>
+			<div class="legend">
+				<span><i style="background:#55e08a"></i>可以登場</span>
+				<span><i style="background:#ffb020"></i>可以攻擊</span>
+			</div>
+			<div class="tip" id="boardMsg">點選一隻<b>我方直立（リブート）的ゼクス</b>，看它能攻擊誰；綠框是現在能讓新ゼクス登場的格子。</div>
+		</div>
+	</div>
+
+	<h3>其他區域</h3>
+	<table>
+		<tr><th>區域</th><th>用途</th><th>公開</th></tr>
+		<tr><td class="jp">デッキ</td><td>牌庫</td><td>否</td></tr>
+		<tr><td class="jp">手札</td><td>手牌，回合結束時上限 <b>6</b> 張</td><td>否（自己可看）</td></tr>
+		<tr><td class="jp">リソース</td><td>付費用的資源，橫置（スリープ）來支付コスト</td><td>是</td></tr>
+		<tr><td class="jp">ライフ</td><td>等於血量，開局 4 張</td><td>否</td></tr>
+		<tr><td class="jp">チャージ</td><td>被破壞的ゼクス、被扣的ライフ放這裡；上限 <b>4</b> 張，超過的自選送墓地</td><td>是</td></tr>
+		<tr><td class="jp">トラッシュ</td><td>墓地</td><td>是</td></tr>
+		<tr><td class="jp">デュナミス</td><td>牌組外的特殊卡</td><td>否（自己可看）</td></tr>
+		<tr><td class="jp">リムーブゾーン</td><td>除外區</td><td>是</td></tr>
+	</table>
+</section>
+
+<section id="s5">
+	<h2><span class="no">5</span>開局準備</h2>
+	<ol class="steps">
+		<li>把プレイヤー放在自己的プレイヤースクエア（有プレイヤー エクストラ就背對背疊在一起）。</li>
+		<li>如果牌組裡有「<span class="jp">スタートカード</span>」，選 1 張<b>蓋著</b>放在自己的プレイヤースクエア。（有「スタートリソース」的卡則可選 1 張放進リソース。）</li>
+		<li>牌庫洗好放在デッキ區，デュナミス蓋著放好；隨機決定先攻。</li>
+		<li>抽 <b>4 張</b>手牌。先攻可以選擇整手洗回重抽一次，接著換後攻決定。</li>
+		<li>牌庫頂 <b>4 張</b>放進ライフ。</li>
+		<li>從牌庫頂補到リソース剛好 <b>2 張</b>。</li>
+		<li>把スタートカード翻開，先攻開始第一回合。</li>
+	</ol>
+	<div class="tip">スタートカード是一隻站在自己プレイヤースクエア上的ゼクス。只要它還在，對手就打不到你的本體，所以前期通常會先互打對方的スタートカード。</div>
+</section>
+
+<section id="s6">
+	<h2><span class="no">6</span>回合流程</h2>
+	<p>每個回合依序經過 6 個階段，點選看說明：</p>
+	<div class="phases" id="phases"></div>
+	<div id="phaseBox"></div>
+</section>
+
+<section id="s7">
+	<h2><span class="no">7</span>戰鬥</h2>
+	<ol class="steps">
+		<li><b>宣告</b>：選自己一隻<b>直立（リブート）</b>的ゼクス當攻擊者並橫置它。目標二選一：
+			<ul>
+				<li>相鄰格子裡對手的ゼクス（或アセンション）。</li>
+				<li>對手的本體：攻擊者要和<b>對手的プレイヤースクエア相鄰</b>，而且那一格<b>沒有ゼクス／アセンション</b>。</li>
+			</ul>
+		</li>
+		<li><b>イベント時機</b>：由回合玩家開始，雙方輪流可以打イベント、イベント エクストラ（每回合 1 次）或起動能力，直到兩邊都連續 pass。</li>
+		<li><b>傷害</b>：
+			<ul>
+				<li>打ゼクス：造成等同<b>攻擊者パワー</b>的傷害；累積傷害 ≥ 目標パワー就破壞，被破壞的ゼクス進<b>チャージ</b>。有シールド的話改成消耗 1 個シールド。</li>
+				<li>打本體：造成 <b>1 點</b>傷害（見下一節）。</li>
+			</ul>
+		</li>
+	</ol>
+	<div class="tip warn"><b>被攻擊的一方不會反擊。</b>攻擊者自己不會受到任何傷害，所以パワー比對手低也可以放心攻擊，只是打不倒而已。傷害在回合結束時歸零。</div>
+
+	<h3>戰鬥計算器</h3>
+	<div class="calc">
+		<label>攻擊者パワー<input type="number" id="cAtk" value="7500" step="500"></label>
+		<label>目標パワー<input type="number" id="cDef" value="6000" step="500"></label>
+		<label>目標已受傷害<input type="number" id="cDmg" value="0" step="500"></label>
+		<label>目標シールド<input type="number" id="cShield" value="0" min="0" max="5"></label>
+		<button class="btn primary" id="cGo" type="button">攻擊！</button>
+	</div>
+	<div class="result" id="cRes">輸入數值後按「攻擊！」</div>
+</section>
+
+<section id="s8">
+	<h2><span class="no">8</span>傷害與イグニッション</h2>
+	<h3>本體受到傷害時</h3>
+	<ol class="steps">
+		<li>由<b>攻擊方</b>從受傷方的ライフ裡挑 1 張翻開。</li>
+		<li>沒有イグニッションアイコン → 放進受傷方的<b>チャージ</b>。</li>
+		<li>有イグニッションアイコン → 受傷方可以<b>免費打出這張卡</b>（等於挨打時當場反擊）；不打的話一樣放進チャージ。</li>
+	</ol>
+	<table>
+		<tr><th>特殊 IG 卡</th><th>從ライフ打出時的額外效果（條件：自己的ライフ ≤ 對手）</th></tr>
+		<tr><td class="jp">ライフリカバリー</td><td>從牌庫頂補 1 張到ライフ（等於回血）</td></tr>
+		<tr><td class="jp">ヴォイドブリンガー</td><td>可以把場上 1 隻ゼクス送進墓地（不算破壞）</td></tr>
+	</table>
+	<h3>イグニッションフェイズ</h3>
+	<p>自己回合的第 4 階段：從チャージ選 1 張送進墓地，翻開牌庫頂 1 張；是 IG 卡就能<b>免費打出</b>，否則送墓地。只要チャージ還有卡就能一直重複。</p>
+	<div class="tip">所以<b>被打越多，チャージ越多，下回合的イグニッション爆發力越強</b>。牌組的 IG 卡固定 20/50 張，每次翻開大約有 4 成機率中。</div>
+
+	<h3>模擬：挨打與イグニッション</h3>
+	<p>下面是一個簡化的模擬（牌組 50 張、其中 20 張 IG）。試著先挨幾下，再進入イグニッションフェイズ。</p>
+	<div class="sim">
+		<div class="zone"><b>デッキ</b><div class="n" id="zDeck">0</div></div>
+		<div class="zone"><b>ライフ</b><div class="n" id="zLife">0</div><div class="cards" id="cLife"></div></div>
+		<div class="zone"><b>チャージ（上限4）</b><div class="n" id="zCharge">0</div><div class="cards" id="cCharge"></div></div>
+		<div class="zone"><b>トラッシュ</b><div class="n" id="zTrash">0</div></div>
+		<div class="zone"><b>免費打出</b><div class="n" id="zFree">0</div></div>
+	</div>
+	<div class="calc">
+		<button class="btn primary" id="sHit" type="button">本體受到 1 點傷害</button>
+		<button class="btn primary" id="sIgn" type="button">イグニッション 1 次</button>
+		<button class="btn" id="sReset" type="button">重來</button>
+	</div>
+	<div id="simLog"></div>
+</section>
+
+<section id="s9">
+	<h2><span class="no">9</span>其他重要規則</h2>
+	<table>
+		<tr><th>規則</th><th>內容</th></tr>
+		<tr><td class="jp">リロード</td><td>牌庫抽空時，墓地全部洗回成新牌庫，然後由對手從你的ライフ挑 1 張移到チャージ（這張不算傷害，有 IG 也不能打出）。</td></tr>
+		<tr><td>付費</td><td>コスト＝要橫置幾張リソース；卡片每有一種顏色，就要包含 1 張該色的リソース，其餘張數哪種顏色都行。</td></tr>
+		<tr><td>登場位置</td><td>ゼクス不能放在對手的プレイヤースクエア、有對手ゼクスの格子、或自己已有<b>スリープ</b>ゼクスの格子。放在自己直立ゼクスの格子上時，舊的那隻會被送進墓地。</td></tr>
+		<tr><td>每回合限制</td><td>從デュナミス打エクストラ 1 次、打シフト 1 次；イベント エクストラ（含戰鬥中）1 次。アセンション エクストラ整場 1 次。</td></tr>
+		<tr><td>手牌上限</td><td>回合結束時超過 6 張，多的丟進墓地。</td></tr>
+		<tr><td>チャージ上限</td><td>超過 4 張時，自選多的送進墓地。</td></tr>
+		<tr><td>シールド</td><td>受到傷害時改成消耗 1 個シールド。プレイヤー有「ライフシールド」時，被打改成消耗シールド，並可從牌庫頂放 1 張到チャージ。</td></tr>
+		<tr><td>オーバーブースト</td><td>自己的ゼクス オーバーブースト在場上時，自己不會受到傷害。</td></tr>
+	</table>
+</section>
+
+<section id="s10">
+	<h2><span class="no">10</span>新手打法</h2>
+	<ol class="steps">
+		<li><b>前期</b>：用輕量ゼクス攻擊對手プレイヤースクエア上的スタートカード，打開通往本體的路。</li>
+		<li><b>中期</b>：用增加的リソース展開，佔住靠近對手的格子（對手プレイヤースクエア兩側與中央）。挨打得到的チャージ先留著。</li>
+		<li><b>後期</b>：イグニッション連續免費出卡，配合デュナミス（每回合各 1 次エクストラ、シフト）一回合連打好幾下收尾。</li>
+		<li><b>防守</b>：讓ゼクス站在自己的プレイヤースクエア上擋路；アセンション能撐過對手一回合。</li>
+	</ol>
+	<div class="tip">想直接上手，可以買官方的<b>スタートダッシュデッキ</b>（構築済みデッキ），一盒就能玩，再用組牌器慢慢改。</div>
+</section>
+
+<section id="s11">
+	<h2><span class="no">11</span>用語表</h2>
+	<input id="gloss" type="search" placeholder="搜尋用語（日文或中文）…">
+	<table id="glossTable"></table>
+</section>
+
+<section id="s12">
+	<h2><span class="no">12</span>小測驗</h2>
+	<p>答對 <span id="score">0</span> / <span id="qTotal">0</span> 題</p>
+	<div id="quiz"></div>
+	<button class="btn" id="qReset" type="button">重新作答</button>
+</section>
+</main>
+</div>
+
+<footer>
+	內容依據《Z/X 総合ルール Ver. 6.9.4》（2026/11/19）整理成新手向說明，細節與特殊情況請以官方總合規則為準；規則網頁版可參考
+	<a href="https://haronomagia.com/zxcard/rules/" target="_blank" rel="noopener">Z/X カードリスト 総合ルール ビューワー</a>。
+	Z/X -Zillions of enemy X- © BROCCOLI / Nippon Ichi Software, Inc.
+</footer>
+
+<script>
+(function(){
+	"use strict";
+	var $ = function(id){ return document.getElementById(id); };
+
+	/* ---------- 深色模式 ---------- */
+	var THEME = "zxtutorial_theme";
+	function applyTheme(d){ document.body.classList.toggle("dark", d); $("themeBtn").textContent = d ? "☀️ 淺色模式" : "🌙 深色模式"; }
+	var saved = null; try { saved = localStorage.getItem(THEME); } catch(e) {}
+	applyTheme(saved ? saved == "dark" : !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches));
+	$("themeBtn").onclick = function(){ var d = !document.body.classList.contains("dark"); applyTheme(d); try { localStorage.setItem(THEME, d ? "dark" : "light"); } catch(e) {} };
+
+	/* ---------- 目錄高亮 ---------- */
+	var links = [].slice.call(document.querySelectorAll("#toc a"));
+	if("IntersectionObserver" in window){
+		var io = new IntersectionObserver(function(es){
+			es.forEach(function(e){ if(e.isIntersecting){ links.forEach(function(a){ a.classList.toggle("on", a.getAttribute("href") == "#" + e.target.id); }); } });
+		}, {rootMargin: "-30% 0px -60% 0px"});
+		document.querySelectorAll("main section").forEach(function(s){ io.observe(s); });
+	}
+
+	/* ---------- 盤面 ---------- */
+	// 0 1 2 / 3 4 5 / 6 7 8；對手プレイヤースクエア=1、我方=7
+	var OP_PS = 1, MY_PS = 7, cells, mode = "me", selected = -1;
+	var NAMES = ["敵軍","對手P","敵軍","中央","中央","中央","自軍","我方P","自軍"];
+	function adj(i){ var r = Math.floor(i/3), c = i%3, a = []; if(r>0) a.push(i-3); if(r<2) a.push(i+3); if(c>0) a.push(i-1); if(c<2) a.push(i+1); return a; }
+	function resetBoard(){ cells = [null,{o:"op",start:1},null,null,null,null,null,{o:"me",start:1},null]; selected = -1; }
+	function canPlay(i){
+		if(i == OP_PS) return false;
+		var u = cells[i];
+		if(u && u.o == "op") return false;
+		if(u && u.o == "me" && u.sleep) return false;
+		return true;
+	}
+	function targets(i){
+		var u = cells[i], t = [];
+		if(!u || u.o != "me" || u.sleep) return t;
+		adj(i).forEach(function(j){
+			if(cells[j] && cells[j].o == "op") t.push(j);
+			else if(j == OP_PS && !cells[j]) t.push(j);
+		});
+		return t;
+	}
+	function drawBoard(){
+		var tg = selected >= 0 ? targets(selected) : [];
+		var html = "";
+		for(var i = 0; i < 9; i++){
+			var u = cells[i], cls = "sq" + (i == OP_PS || i == MY_PS ? " ps" : "");
+			if(canPlay(i)) cls += " can";
+			if(tg.indexOf(i) != -1) cls += " tgt";
+			if(i == selected) cls += " sel";
+			var inner = "<span class='lab'>" + NAMES[i] + "</span>";
+			if(u) inner += "<div class='unit " + u.o + (u.sleep ? " sleep" : "") + "'>" + (u.o == "me" ? "我方" : "對手") + "<br>" + (u.start ? "スタート" : "ゼクス") + "</div>";
+			else if(i == OP_PS || i == MY_PS) inner += "<div class='unit pl'>" + (i == OP_PS ? "對手" : "我方") + "<br>プレイヤー</div>";
+			html += "<div class='" + cls + "' data-i='" + i + "'>" + inner + "</div>";
+		}
+		$("board").innerHTML = html;
+	}
+	function explain(i){
+		var u = cells[i];
+		if(selected >= 0 && cells[selected] && cells[selected].o == "me"){
+			var u2 = cells[selected];
+			if(u2.sleep) return "這隻已經<b>スリープ</b>（橫置），這回合不能再攻擊。";
+			var t = targets(selected);
+			if(!t.length) return "這隻附近沒有能攻擊的目標。要打對手本體，必須和<b>對手的プレイヤースクエア相鄰</b>，而且那一格是空的。";
+			var parts = t.map(function(j){ return j == OP_PS && !cells[j] ? "<b>對手本體</b>（1 點傷害）" : "<b>" + NAMES[j] + "格的對手ゼクス</b>"; });
+			return "這隻能攻擊：" + parts.join("、") + "。" + (cells[OP_PS] ? "<br>對手的プレイヤースクエア上有ゼクス擋著，要先打倒它才能打本體。" : "");
+		}
+		return "綠框格子可以讓新ゼクス登場；對手的プレイヤースクエア、有對手ゼクス或自己スリープゼクス的格子不行。";
+	}
+	$("board").addEventListener("click", function(e){
+		var sq = e.target.closest(".sq"); if(!sq) return;
+		var i = +sq.dataset.i, u = cells[i];
+		if(mode == "me"){
+			if(u && u.o == "me"){ selected = (selected == i ? -1 : i); }
+			else if(i == OP_PS){ $("boardMsg").innerHTML = "ゼクス<b>不能登場在對手的プレイヤースクエア</b>。"; return; }
+			else if(u && u.o == "op"){ $("boardMsg").innerHTML = "有對手ゼクス的格子<b>不能登場</b>。"; return; }
+			else { cells[i] = {o:"me"}; selected = i; }
+		} else if(mode == "sleep"){
+			if(u && u.o == "me"){ u.sleep = !u.sleep; selected = i; }
+		} else if(mode == "op"){
+			if(i == MY_PS && u && u.o == "me"){ $("boardMsg").innerHTML = "對手的ゼクス不能放在你的プレイヤースクエア。"; return; }
+			if(i == MY_PS && !u){ $("boardMsg").innerHTML = "對手的ゼクス不能放在你的プレイヤースクエア。"; return; }
+			cells[i] = {o:"op"}; if(selected == i) selected = -1;
+		} else if(mode == "clear"){
+			cells[i] = null; if(selected == i) selected = -1;
+		}
+		drawBoard();
+		$("boardMsg").innerHTML = explain(i);
+	});
+	document.querySelectorAll(".mode").forEach(function(b){
+		b.onclick = function(){ document.querySelectorAll(".mode").forEach(function(x){ x.classList.remove("on"); }); b.classList.add("on"); mode = b.dataset.m; };
+	});
+	$("boardReset").onclick = function(){ resetBoard(); drawBoard(); $("boardMsg").innerHTML = "已重置。雙方プレイヤースクエア上各有一張スタートカード。"; };
+	resetBoard(); drawBoard();
+
+	/* ---------- 回合 ---------- */
+	var PH = [
+		["リブートフェイズ","轉正", "把自己場上和リソース裡<b>所有スリープ（橫置）的卡轉正</b>。同時，自己場上的<b>アセンション全部破壞</b>。"],
+		["ドローフェイズ","抽牌", "<b>抽 2 張</b>。<br>例外：<b>先攻玩家的第一回合不能抽</b>。"],
+		["リソースフェイズ","放資源", "可以從手牌選 <b>1 張</b>放進リソース（直立放置），也可以不放。<br>リソース越多，能打的卡越大。"],
+		["イグニッションフェイズ","イグニッション", "從自己的チャージ選 1 張送進墓地，翻開牌庫頂 1 張：<ul><li>有イグニッションアイコン → 可以<b>不付費直接打出</b></li><li>沒有或不想打 → 送進墓地</li></ul>只要チャージ還有卡，可以一直重複，也可以隨時停。"],
+		["メインフェイズ","主要行動", "以下動作可以任意順序、任意次數，直到你宣告結束：<ul><li>從手牌打卡（付費）</li><li>使用起動能力</li><li>宣告戰鬥</li><li>從デュナミス打エクストラ（<b>每回合 1 次</b>）</li><li>從デュナミス打シフト（<b>每回合 1 次</b>）</li></ul>"],
+		["エンドフェイズ","結束", "處理「ターン終了時」的效果 → 所有ゼクス受到的<b>傷害歸零</b> → 手牌超過 <b>6 張</b>的部分丟進墓地 → 換對手的回合。"]
+	];
+	$("phases").innerHTML = PH.map(function(p, i){ return "<div class='ph' data-i='" + i + "'><b>" + (i+1) + ". " + p[1] + "</b><small class='jp'>" + p[0] + "</small></div>"; }).join("");
+	function showPhase(i){
+		document.querySelectorAll(".ph").forEach(function(x){ x.classList.toggle("on", +x.dataset.i == i); });
+		$("phaseBox").innerHTML = "<h3 style='margin-top:0' class='jp'>" + (i+1) + ". " + PH[i][0] + "</h3>" + PH[i][2];
+	}
+	$("phases").addEventListener("click", function(e){ var p = e.target.closest(".ph"); if(p) showPhase(+p.dataset.i); });
+	showPhase(0);
+
+	/* ---------- 戰鬥計算 ---------- */
+	$("cGo").onclick = function(){
+		var a = +$("cAtk").value || 0, d = +$("cDef").value || 0, dmg = +$("cDmg").value || 0, sh = Math.max(0, +$("cShield").value || 0);
+		var r;
+		if(sh > 0) r = "🛡 目標有シールド：<b>不受傷害，改成消耗 1 個シールド</b>（剩 " + (sh-1) + " 個）。";
+		else if(d <= 0) r = "目標パワー 0 以下，本來就會被破壞。";
+		else {
+			var total = dmg + a;
+			r = total >= d ? "💥 累積傷害 " + total + " ≥ パワー " + d + "：<b>目標被破壞，送進對手的チャージ</b>。"
+				: "目標撐住了：累積傷害 " + total + " < パワー " + d + "。還差 " + (d - total) + "，可以再用其他ゼクス攻擊（傷害到回合結束才歸零）。";
+		}
+		$("cRes").innerHTML = r + "<br><span style='font-weight:400'>攻擊者不會受到任何反擊傷害。</span>";
+	};
+
+	/* ---------- 挨打／イグニッション模擬 ---------- */
+	var deck, life, charge, trash, free;
+	function shuffle(a){ for(var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+	function log(h){ var d = document.createElement("div"); d.innerHTML = h; $("simLog").prepend(d); }
+	function simReset(){
+		var all = []; for(var i = 0; i < 50; i++) all.push({ig: i < 20});
+		deck = shuffle(all); life = deck.splice(0, 4); charge = []; trash = []; free = 0;
+		deck.splice(0, 6); // 手牌4＋リソース2（模擬中略過）
+		$("simLog").innerHTML = ""; log("開局：ライフ 4 張（手牌與リソース在模擬中省略）。");
+		simDraw();
+	}
+	function overflow(){
+		while(charge.length > 4){ trash.push(charge.shift()); log("チャージ超過上限 4 張 → 1 張送進墓地。"); }
+	}
+	function reload(){
+		if(deck.length) return;
+		deck = shuffle(trash); trash = [];
+		log("⚠ 牌庫空了 → <b>リロード</b>：墓地洗回牌庫。");
+		if(life.length){ charge.push(life.shift()); log("リロード：對手從你的ライフ挑 1 張移到チャージ（不算傷害）。"); overflow(); }
+	}
+	function name(c){ return c.ig ? "<span class='reveal ig'>IG 卡</span>" : "<span class='reveal'>非 IG 卡</span>"; }
+	function simDraw(){
+		$("zDeck").textContent = deck.length; $("zLife").textContent = life.length; $("zCharge").textContent = charge.length; $("zTrash").textContent = trash.length; $("zFree").textContent = free;
+		$("cLife").innerHTML = life.map(function(){ return "<span class='mini back'></span>"; }).join("");
+		$("cCharge").innerHTML = charge.map(function(c){ return "<span class='mini" + (c.ig ? " ig" : "") + "'>" + (c.ig ? "IG" : "") + "</span>"; }).join("");
+		$("sHit").disabled = !life.length; $("sIgn").disabled = !charge.length || !life.length;
+		if(!life.length) log("💀 ライフ歸零 → <b>輸掉遊戲</b>。按「重來」再試一次。");
+	}
+	$("sHit").onclick = function(){
+		if(!life.length) return;
+		var c = life.splice(Math.floor(Math.random() * life.length), 1)[0];
+		if(c.ig){ free++; log("受到 1 點傷害：對手挑中的ライフ翻開是 " + name(c) + " → <b>可以免費打出！</b>（打出後這張就上場了，不進チャージ）"); }
+		else { charge.push(c); log("受到 1 點傷害：翻開是 " + name(c) + " → 放進チャージ。"); overflow(); }
+		simDraw();
+	};
+	$("sIgn").onclick = function(){
+		if(!charge.length) return;
+		trash.push(charge.shift()); reload();
+		if(!deck.length){ simDraw(); return; }
+		var c = deck.shift();
+		if(c.ig){ free++; log("イグニッション：チャージ 1 張送墓地，翻開牌庫頂是 " + name(c) + " → <b>免費打出！</b>"); }
+		else { trash.push(c); log("イグニッション：チャージ 1 張送墓地，翻開牌庫頂是 " + name(c) + " → 送進墓地。"); }
+		reload(); simDraw();
+	};
+	$("sReset").onclick = simReset;
+	simReset();
+
+	/* ---------- 用語表 ---------- */
+	var G = [
+		["ゼクス","Z/X","召喚的戰鬥角色，有コスト與パワー"],
+		["プレイヤー","PLAYER","代表玩家自己的卡，放在プレイヤースクエア"],
+		["スクエア","Square","3×3 的棋盤格子"],
+		["プレイヤースクエア","Player Square","中間直排上下兩格，各放一方的プレイヤー"],
+		["ノーマルスクエア","Normal Square","プレイヤースクエア以外的 7 格"],
+		["登場","Appear","ゼクス從其他區域放到スクエア上"],
+		["リブート","Reboot","直立狀態（可以攻擊、可以支付）"],
+		["スリープ","Sleep","橫置狀態（攻擊後、支付後）"],
+		["コスト","Cost","打出卡片要橫置的リソース張數"],
+		["パワー","Power","ゼクス的攻擊力兼耐久，受到的傷害達到パワー就破壞"],
+		["リソース","Resource","付費用的資源區"],
+		["ライフ","Life","血量，開局 4 張，歸零就輸"],
+		["チャージ","Charge","被破壞的ゼクス、被扣的ライフ放這裡；イグニッション的燃料；上限 4"],
+		["トラッシュ","Trash","墓地"],
+		["デュナミス","Dynamis","牌組外最多 16 張的特殊卡區"],
+		["イグニッション","Ignition","チャージ送墓地→翻牌庫頂，IG 卡可免費打出"],
+		["イグニッションアイコン","IG icon","卡上的標記，牌組要剛好 20 張；從ライフ翻到時可免費打出"],
+		["スタートカード","Start Card","開局可放在自己プレイヤースクエア上的ゼクス"],
+		["スタートリソース","Start Resource","開局可放進リソース的卡"],
+		["ライフリカバリー","Life Recovery","從ライフ打出時，若自己ライフ ≤ 對手，補 1 張ライフ"],
+		["ヴォイドブリンガー","Void Bringer","從ライフ打出時，若自己ライフ ≤ 對手，可把場上 1 隻ゼクス送墓地"],
+		["シールド","Shield","受到傷害時改成消耗 1 個"],
+		["アセンション","Ascension","只能放在自己プレイヤースクエア的守護卡，自己回合開始時破壞"],
+		["シフト","Shift","疊在指定ゼクス上，追加卡名、效果、顏色、種族"],
+		["エクストラ","Extra","デュナミスの卡（ゼクス／イベント／アセンション エクストラ）"],
+		["オーバーブースト","Over Boost","分上下兩半的ゼクス；在場時持有者不受傷害"],
+		["リロード","Reload","牌庫空時墓地洗回，並從ライフ移 1 張到チャージ"],
+		["マリガン","Mulligan","開局整手洗回重抽（各一次）"],
+		["先攻／後攻","First / Second","先攻第一回合不抽牌"],
+		["マーカー","Marker","トークン、カウンター、リンク等標記"]
+	];
+	function drawGloss(q){
+		q = (q || "").trim().toLowerCase();
+		var rows = G.filter(function(g){ return !q || g.join(" ").toLowerCase().indexOf(q) != -1; });
+		$("glossTable").innerHTML = "<tr><th>用語</th><th>英文</th><th>說明</th></tr>" + (rows.length ? rows.map(function(g){ return "<tr><td class='jp'><b>" + g[0] + "</b></td><td>" + g[1] + "</td><td>" + g[2] + "</td></tr>"; }).join("") : "<tr><td colspan='3'>找不到符合的用語</td></tr>");
+	}
+	$("gloss").addEventListener("input", function(){ drawGloss(this.value); });
+	drawGloss("");
+
+	/* ---------- 小測驗 ---------- */
+	var Q = [
+		["メインデッキ要放幾張？", ["40 張","50 張","50～60 張","60 張"], 1, "メインデッキ剛好 50 張，不能多也不能少。"],
+		["牌組裡有イグニッションアイコン的卡要幾張？", ["最多 20 張","剛好 20 張","至少 20 張","沒有限制"], 1, "剛好 20 張，ライフリカバリー、ヴォイドブリンガー、オーバードライブ也算在內。"],
+		["開局時ライフ有幾張？", ["3 張","4 張","5 張","6 張"], 1, "從牌庫頂放 4 張到ライフ。"],
+		["先攻玩家的第一回合，ドローフェイズ會怎樣？", ["抽 2 張","抽 1 張","不能抽","抽 3 張"], 2, "先攻第一回合不能抽牌，之後每回合抽 2 張。"],
+		["ゼクス攻擊對手的ゼクス時，被攻擊的一方會反擊嗎？", ["會，互相造成傷害","不會，只有攻擊者造成傷害","看パワー大小","只有直立時會"], 1, "Z/X 的戰鬥沒有反擊，攻擊者不會受傷。"],
+		["什麼情況下能攻擊對手的本體？", ["任何時候都可以","攻擊者和對手プレイヤースクエア相鄰，且那格沒有ゼクス","對手手牌是 0 張時","對手ライフ剩 1 張時"], 1, "要相鄰，而且對手プレイヤースクエア上沒有ゼクス／アセンション擋著。"],
+		["本體受到傷害時，翻出的ライフ是 IG 卡，會發生什麼？", ["直接進墓地","受傷方可以免費打出這張卡","攻擊方可以打出","回到牌庫"], 1, "受傷方可以免費打出它，不打的話放進チャージ。"],
+		["チャージ的上限是幾張？", ["沒有上限","3 張","4 張","6 張"], 2, "上限 4 張，超過的由自己選擇送進墓地。"],
+		["從デュナミス打ゼクス エクストラ，每回合可以幾次？", ["1 次","2 次","不限","整場 1 次"], 0, "每回合 1 次；シフト另外也是每回合 1 次。アセンション エクストラ才是整場 1 次。"],
+		["牌庫抽空了會怎樣？", ["立刻輸掉","墓地洗回成牌庫，並從ライフ移 1 張到チャージ","跳過抽牌","遊戲平手"], 1, "這叫リロード。只有牌庫和墓地都空時才會輸。"]
+	];
+	var answered = {};
+	function drawQuiz(){
+		answered = {};
+		$("qTotal").textContent = Q.length; $("score").textContent = 0;
+		$("quiz").innerHTML = Q.map(function(q, i){
+			return "<div class='q' data-i='" + i + "'><b>Q" + (i+1) + ". " + q[0] + "</b><div class='opts'>" +
+				q[1].map(function(o, j){ return "<button class='opt' type='button' data-j='" + j + "'>" + o + "</button>"; }).join("") +
+				"</div><div class='exp'>💡 " + q[3] + "</div></div>";
+		}).join("");
+	}
+	$("quiz").addEventListener("click", function(e){
+		var b = e.target.closest(".opt"); if(!b) return;
+		var box = b.closest(".q"), i = +box.dataset.i;
+		if(answered[i] !== undefined) return;
+		var j = +b.dataset.j, ok = j == Q[i][2];
+		answered[i] = ok;
+		box.classList.add("done");
+		box.querySelectorAll(".opt").forEach(function(x){ var k = +x.dataset.j; if(k == Q[i][2]) x.classList.add("right"); else if(k == j) x.classList.add("wrong"); });
+		$("score").textContent = Object.keys(answered).filter(function(k){ return answered[k]; }).length;
+	});
+	$("qReset").onclick = drawQuiz;
+	drawQuiz();
+})();
+</script>
+</body>
+</html>
