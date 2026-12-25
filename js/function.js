@@ -1349,6 +1349,10 @@ function showVersion()
 	str += "Z/X -Zillions of enemy X- Deck Builder\n";
 	str += "(based on WIXOSS_deckeditor by ZZZ)\n";
 	str += "\n";
+	str += "20261225 v1.09\n";
+	str += "1.新增 battle.html：Z/X 對戰模擬器（vs 電腦），卡片效果全自動處理\n";
+	str += "2.支付コスト可自選リソース、誘發能力可自選順序、ライフシールド可選擇是否チャージ\n";
+	str += "\n";
 	str += "20261223 v1.07\n";
 	str += "1.移除英語版カード (P44／P45 英語版 67 枚，日本語版に対応カードあり)\n";
 	str += "\n";

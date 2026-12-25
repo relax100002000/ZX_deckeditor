@@ -1,0 +1,2058 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Z/X バトル（對戰電腦）</title>
+<style>
+:root{
+	--bg:#eef1f7; --panel:#fff; --ink:#1b2130; --muted:#7a8296; --line:#dfe3ec; --accent:#3f6fe0; --p0:#3d7bff; --p1:#ff4d6d;
+	--sq:#2b3556; --sqps:#4a3a6a; --ok:#2e9d5b; --gold:#ffb300;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","Microsoft JhengHei","Hiragino Sans","Meiryo",sans-serif;font-size:14px}
+button{font-family:inherit;cursor:pointer}
+.screen{position:absolute;inset:0;display:none;overflow:auto}
+.screen.on{display:block}
+/* home */
+.home{max-width:760px;margin:0 auto;padding:40px 18px}
+.home h1{font-size:46px;font-style:italic;font-weight:900;margin:0;text-align:center;letter-spacing:2px}
+.home .tag{display:block;text-align:center;color:var(--muted);margin:4px 0 24px}
+.home .box{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:16px;box-shadow:0 6px 20px rgba(20,30,60,.06);line-height:1.8}
+.home .box h3{margin:0 0 6px}
+.startbtn{display:block;width:100%;padding:14px;border:0;border-radius:12px;background:var(--accent);color:#fff;font-size:18px;font-weight:bold;margin-top:12px}
+.opt label{margin-right:14px}
+/* battle */
+#bTop{display:flex;align-items:center;gap:10px;padding:6px 10px;background:#fff;border-bottom:2px solid #1b2130;height:44px}
+#bTop .t{font-weight:900;font-style:italic}
+.btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:5px 12px;font-size:13px}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:bold}
+.btn:disabled{opacity:.45;cursor:default}
+#bMain{display:flex;height:calc(100% - 44px)}
+#field{flex:1;overflow:auto;padding:8px 10px;min-width:0}
+#side{width:300px;border-left:1px solid var(--line);background:#fff;display:flex;flex-direction:column}
+#pv{height:46%;overflow:auto;padding:10px;border-bottom:1px solid var(--line);font-size:12.5px;line-height:1.6}
+#pv img{width:100%;max-width:260px;display:block;margin:0 auto 6px;border-radius:8px}
+#log{flex:1;overflow:auto;padding:8px 10px;font-size:12px;line-height:1.6}
+#log div{border-bottom:1px dashed #eee;padding:1px 0}
+#log .p0{color:#1f5fd6}#log .p1{color:#c62848}#log .sys{color:#777}
+.prow{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;margin:4px 0}
+.pile{border:1px solid var(--line);background:#fff;border-radius:10px;padding:4px 8px;min-width:64px;text-align:center;cursor:pointer;font-size:12px}
+.pile b{display:block;font-size:18px}
+.pile.hot{outline:2px solid var(--gold)}
+.pname{font-weight:900;padding:4px 10px;border-radius:8px;color:#fff;align-self:center}
+.pname.p0{background:var(--p0)}.pname.p1{background:var(--p1)}
+.lifebox{display:flex;gap:3px;align-items:center}
+.lback{width:20px;height:28px;border-radius:3px;background:repeating-linear-gradient(45deg,#33446f,#33446f 4px,#3e5288 4px,#3e5288 8px)}
+.shieldb{background:#ffd54f;border-radius:6px;padding:0 6px;font-size:12px;font-weight:bold}
+.resrow{display:flex;gap:4px;flex-wrap:wrap;min-height:58px;align-items:center;background:rgba(255,255,255,.6);border:1px dashed var(--line);border-radius:10px;padding:4px 6px}
+.resrow .lab{font-size:11px;color:var(--muted);width:44px}
+.mc{position:relative;width:40px;height:56px;border-radius:5px;overflow:hidden;background:#889;flex:none;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.mc img{width:100%;height:100%;object-fit:cover;position:relative}
+.fbn{position:absolute;inset:0;padding:3px;font-size:10px;line-height:1.2;color:#fff;background:linear-gradient(#3a4466,#232a44);overflow:hidden;text-align:left}
+.pc .fbn{position:relative;display:block;height:128px;border-radius:6px}
+.pc img{position:absolute !important;top:0;left:0;width:100%;height:128px;object-fit:cover}
+.mc.sleep{transform:rotate(90deg);margin:0 8px}
+.mc .ft{position:absolute;inset:0;font-size:8px;color:#fff;padding:2px;line-height:1.1;background:rgba(0,0,0,.35)}
+.board{display:grid;grid-template-columns:repeat(3,108px);grid-template-rows:repeat(3,150px);gap:8px;justify-content:center;padding:10px;background:linear-gradient(160deg,#1f2945,#171d33);border-radius:16px;margin:6px auto;width:max-content}
+.sq{position:relative;border-radius:10px;background:var(--sq);border:2px solid transparent;display:flex;align-items:center;justify-content:center}
+.sq.ps{background:var(--sqps)}
+.sq.hl{border-color:#57e38f;box-shadow:0 0 0 3px rgba(87,227,143,.35) inset;cursor:pointer}
+.sq.tg{border-color:#ffb020;box-shadow:0 0 0 3px rgba(255,176,32,.45) inset;cursor:pointer}
+.sq .sl{position:absolute;top:2px;left:5px;font-size:10px;color:rgba(255,255,255,.55)}
+.sq .link{position:absolute;bottom:3px;right:3px;background:#ffcf33;color:#333;font-size:10px;font-weight:bold;border-radius:5px;padding:0 4px}
+.sq .plc{position:absolute;bottom:4px;left:4px;width:34px;height:48px;border-radius:4px;overflow:hidden;opacity:.9;border:1px solid #fff}
+.sq .plc img{width:100%;height:100%;object-fit:cover;position:relative}
+.sq .plc .fbn{font-size:7px}
+.zc{position:relative;width:92px;height:128px;border-radius:8px;overflow:hidden;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.45);transition:transform .15s}
+.zc img{width:100%;height:100%;object-fit:cover;display:block;position:relative}
+.zc .fbn{font-size:11px}
+.zc.sleep{transform:rotate(90deg) scale(.85)}
+.zc.mine{outline:3px solid var(--p0)}.zc.theirs{outline:3px solid var(--p1)}
+.zc .pw{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.72);color:#fff;font-size:12px;font-weight:bold;text-align:center;padding:1px 0}
+.zc .dmg{color:#ff8a8a}
+.zc .sh{position:absolute;top:3px;right:3px;background:#ffd54f;color:#333;border-radius:6px;font-size:11px;font-weight:bold;padding:0 4px}
+.zc .nm{position:absolute;inset:0;padding:4px;color:#fff;font-size:11px;background:linear-gradient(#3a4466,#232a44);line-height:1.25}
+.hand{display:flex;gap:6px;flex-wrap:wrap;padding:6px;min-height:100px;background:#fff;border:1px solid var(--line);border-radius:12px}
+.hc{width:70px;height:98px;border-radius:6px;overflow:hidden;cursor:pointer;position:relative;box-shadow:0 2px 6px rgba(0,0,0,.25);flex:none}
+.hc img{width:100%;height:100%;object-fit:cover;position:relative}
+.hc.can{outline:3px solid #57e38f}
+.hc .nm{position:absolute;inset:0;font-size:10px;color:#fff;padding:3px;background:linear-gradient(#3a4466,#232a44)}
+.hback{width:34px;height:48px;border-radius:4px;background:repeating-linear-gradient(45deg,#6a2a3f,#6a2a3f 4px,#7d3450 4px,#7d3450 8px);flex:none}
+#actBar{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:6px 0;min-height:36px}
+#phaseLbl{font-weight:900;font-size:15px;padding:4px 12px;border-radius:9px;background:#1b2130;color:#fff}
+#hint{color:var(--muted);font-size:13px}
+/* modal */
+#mask{position:fixed;inset:0;background:rgba(10,15,30,.55);display:none;align-items:center;justify-content:center;z-index:50}
+#mask.on{display:flex}
+#modal{background:#fff;border-radius:14px;max-width:min(900px,94vw);max-height:88vh;overflow:auto;padding:16px 18px;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+#mT{font-weight:900;font-size:16px;margin-bottom:8px}
+#mB{line-height:1.7}
+#mF{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.pc{position:relative;width:92px;cursor:pointer;border-radius:8px;border:3px solid transparent;text-align:center;font-size:11px}
+.pc img{width:100%;border-radius:6px;display:block;position:relative}
+.pc.on{border-color:var(--accent)}
+.pc .ord{position:absolute;top:2px;left:2px;background:var(--accent);color:#fff;border-radius:50%;width:22px;height:22px;font-weight:bold;line-height:22px}
+.menu{display:flex;flex-direction:column;gap:6px;min-width:280px}
+.menu button{text-align:left;padding:9px 12px;border:1px solid var(--line);background:#f7f8fc;border-radius:10px;font-size:14px}
+.menu button:hover{border-color:var(--accent)}
+.menu button small{display:block;color:var(--muted);font-size:11.5px}
+#winBox{display:none;position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);align-items:center;justify-content:center}
+#winBox.on{display:flex}
+#winBox div{background:#fff;border-radius:16px;padding:26px 34px;text-align:center;font-size:24px;font-weight:900}
+@media (max-width:900px){
+	#bMain{flex-direction:column;height:auto}
+	#side{width:auto;height:340px;border-left:0;border-top:1px solid var(--line)}
+	.board{grid-template-columns:repeat(3,94px);grid-template-rows:repeat(3,132px)}
+	.zc{width:80px;height:112px}
+}
+</style>
+</head>
+<body>
+<div class="screen on" id="scHome">
+	<div class="home">
+		<h1>Z/X BATTLE</h1>
+		<span class="tag">ファンメイド・非公式　對戰電腦模擬器</span>
+		<div class="box">
+			<h3>對戰牌組</h3>
+			雙方都使用同一副「<b>青の竜の巫女ユイ</b>」牌組（ヘリカルフォート ユニゾン型，メインデッキ 50＋デュナミス 16）。<br>
+			規則處理與所有卡片效果都會自動進行；需要選擇時會跳出視窗。
+			<div class="opt" style="margin-top:10px"><b>先攻：</b>
+				<label><input type="radio" name="first" value="r" checked> 隨機</label>
+				<label><input type="radio" name="first" value="0"> 自己</label>
+				<label><input type="radio" name="first" value="1"> 電腦</label>
+			</div>
+			<div class="opt"><label><input type="checkbox" id="optMull" checked> 開局可以マリガン（整手重抽）</label></div>
+			<div class="opt"><label><input type="checkbox" id="optFast"> 電腦行動加速</label></div>
+			<button class="startbtn" onclick="startGame()">開始對戰</button>
+		</div>
+		<div class="box">
+			<h3>操作方式</h3>
+			・<b>手牌</b>：點一下打開選單（打出、起動能力、放進リソース）。<br>
+			・<b>場上自己的ゼクス</b>：點一下可以攻擊或起動能力；可攻擊的目標會以橘框標示。<br>
+			・<b>チャージ／デュナミス／プレイヤー</b>：點一下看內容並使用能力（デュナミスのエクストラ・シフト等）。<br>
+			・畫面中央下方的按鈕用來進入下一個階段；滑鼠移到卡片上會在右側顯示卡圖與效果。<br>
+			・規則依《Z/X 総合ルール Ver. 6.9.4》，不熟規則可以先看 <a href="tutorial/">新手教學</a>。
+		</div>
+	</div>
+</div>
+
+<div class="screen" id="scBattle">
+	<div id="bTop">
+		<button class="btn" onclick="quitBattle()">‹ 離開</button>
+		<span class="t">Z/X BATTLE</span>
+		<span id="turnInfo" style="font-weight:bold"></span>
+		<span style="flex:1"></span>
+		<label style="font-size:12px"><input type="checkbox" id="optShowCpu"> 顯示電腦手牌</label>
+	</div>
+	<div id="bMain">
+		<div id="field"></div>
+		<div id="side">
+			<div id="pv"><span style="color:#999">滑鼠移到卡片上會顯示詳細</span></div>
+			<div id="log"></div>
+		</div>
+	</div>
+</div>
+<div id="mask"><div id="modal"><div id="mT"></div><div id="mB"></div><div id="mF"></div></div></div>
+<div id="winBox"><div id="winText"></div></div>
+<script>
+var CARDS = {"B07-021": {"name": "奏流フロート", "kind": "ゼクス", "color": "青", "cost": "2", "power": "1500", "race": "マーメイド", "icon": "ig vb", "text": "≪S≫ヴォイドブリンガー（このカードがライフから登場する際、あなたのライフが相手のライフ以下ならば、スクエアにあるゼクスを１枚選び、トラッシュに置いてよい。）<br>≪自≫このカードが登場した時、ノーマルスクエアにある現在バトルしていないあなたのゼクスを２枚選び、それぞれのゼクスをもう一方のゼクスがあるスクエアに入れ替えて置いてよい。", "src": "B07/B07-021.png", "life": ""}, "E11-011": {"name": "螺旋の名乗りヘリカルフォート", "kind": "ゼクス", "color": "青", "cost": "3", "power": "4500", "race": "ギアドラゴン", "icon": "start", "text": "≪常≫スタートカード≪起≫【P】《プレイヤー指定：≪ユイ≫》【有効】≪自分ターン１≫チャージ【コスト】《青1》スクエアにあるあなたの青のゼクスを１枚破壊する。<br>【効果】カードを１枚引く。<br>あなたの手札にある、破壊したゼクスのコスト以下のコストの[ギアドラゴン]を１枚まで選び、リブートでゼクスのない◎のスクエアに登場させる。", "src": "E11/E11-011.png", "life": ""}, "IG02-003": {"name": "こころ新たに ヘリカルフォート", "kind": "ゼクス", "color": "青", "cost": "3", "power": "4500", "race": "ギアドラゴン", "icon": "ig", "text": "≪自≫【P】《プレイヤー指定：≪ユイ≫》【有効】スクエア【誘発】このカードが登場する。<br>【効果】以下の効果から１つ選び、解決する。<br>●ノーマルスクエアにある相手のコスト４以下のゼクスを１枚まで選び、手札に戻す。<br>●このカードがプレイされて登場していた場合、あなたのデッキの上から３枚見て、その中から１枚選び、手札に加え、残りを好きな順番でデッキの下に置く。", "src": "real/IG02/IG02-003.jpg", "life": ""}, "B49-055": {"name": "爆凛の君臨者 ヘルソーン", "kind": "ゼクス", "color": "緑", "cost": "3", "power": "4500", "race": "プラセクト", "icon": "ig", "text": "≪常≫オーバードライブ（【有効】スクエア【効果】このカードがイグニッションで登場していたか、ライフからプレイされて登場していた場合、このカードの元々のパワーは15000になる。）<br>≪自≫【有効】スクエア【誘発】このカードが登場する。<br>【効果】あなたのデッキの上から２枚公開し、その中にあるゼクスを１枚まで選び、手札に加え、残りを好きな順番でデッキの下に置く。<br>≪自≫【有効】スクエア【誘発】このカードが攻撃する。<br>【効果】このカードのパワーが10000以上の場合、あなたのリソースを１枚まで選び、リブートする。", "src": "B49/B49-055.png", "life": ""}, "E49-028": {"name": "ロックパレード エンジュ＆ニャルラト", "kind": "ゼクス", "color": "無", "cost": "3", "power": "4500", "race": "LiNK", "icon": "ig vb", "text": "≪S≫ヴォイドブリンガー≪自≫【有効】スクエア【誘発】このカードが登場する。<br>【効果】あなたの手札を１枚選び、トラッシュに置いてよい。<br>置いたならば、あなたのトラッシュにあるゼクスを１枚選び、手札に戻す。<br>≪自≫【有効】≪相手ターン≫スクエア【誘発】相手のゼクスがカードの能力で登場する。<br>【効果】このカードをデッキの１番下に置いてよい。<br>置いたならば、そのゼクスをリソースにスリープで置く。", "src": "real/E49/E49-028.jpg", "life": ""}, "E43-039": {"name": "知青§開化 ヘリカルフォート", "kind": "ゼクス", "color": "青緑", "cost": "3", "power": "4500", "race": "ギアドラゴン", "icon": "ig lr", "text": "≪S≫ライフリカバリー≪起≫【P】《プレイヤー指定：≪ユイ≫》【有効】≪自分ターン１≫スクエア【コスト】《無0》【効果】以下の効果から１つ選び、解決する。<br>●１枚まで引く。<br>●ノーマルスクエアにあるこのカード以外のあなたのゼクスを１枚選び、このカードと入れ替えて置く。<br>≪起≫【有効】≪自分ターン≫手札【コスト】[青]《緑1》このカードをデッキの１番下に置く。<br>【効果】スクエアにあなたの「知青§結望 ユイ」リンクがある場合、あなたのデュナミスにある「知青§継承 ユイ」を１枚まで選び、リブートでゼクスのないノーマルスクエアに登場させる。", "src": "E43/E43-039.png", "life": ""}, "E40-034": {"name": "知青§結魂 ヘリカルフォート", "kind": "ゼクス", "color": "青", "cost": "4", "power": "6000", "race": "ギアドラゴン", "icon": "", "text": "≪起≫レイド≪自≫【P】《プレイヤー指定：≪ユイ≫》【有効】スクエア【誘発】このカードが登場する。<br>【効果】以下の効果から１つ選び、解決する。<br>●「知青§結望 ユイ」リンクを１枚までスクエアに置く。<br>●あなたのターンの間の場合、スクエアにあなたの「知青§結望 ユイ」リンクがあるならば、１回イグニッションする。", "src": "real/E40/E40-034.jpg", "life": ""}, "E40-018": {"name": "エレガントタイム ヘリカルフォート", "kind": "ゼクス", "color": "緑", "cost": "4", "power": "6000", "race": "ギアドラゴン", "icon": "", "text": "≪自≫【P】《プレイヤー指定：≪ユイ≫》【有効】スクエア【誘発】このカードが登場する。<br>【効果】以下の効果から１つ選び、解決する。<br>●あなたの手札を１枚選び、リソースにスリープで置く。<br>置いたカードが[ギアドラゴン]の場合、１枚まで引く。<br>●あなたのトラッシュにあるゼクスを２枚まで選び、デッキに戻す。<br>１枚以上戻したならば、デッキをシャッフルする。", "src": "real/E40/E40-018.jpg", "life": ""}, "B06-032": {"name": "螺旋竜ヘリカルフォート", "kind": "ゼクス", "color": "青", "cost": "5", "power": "7500", "race": "ギアドラゴン", "icon": "", "text": "≪常≫【P】《プレイヤー指定：≪ユイ≫》【有効】スクエア【効果】あなたの手札にカードが４枚以上ある場合、あなたはこのカードが元々持つ≪起≫能力をコストを支払わずにプレイしてよい。<br>≪起≫【P】《プレイヤー指定：≪ユイ≫》【有効】スクエア【コスト】《青1》【効果】カードを１枚引く。<br>あなたのターンの間の場合、１回イグニッションする。<br>この能力は１ターンに１回しかプレイできない。", "src": "B06/B06-032.png", "life": ""}, "IG02-004": {"name": "運命に挑む ヘリカルフォート∀ユイ", "kind": "ゼクス", "color": "青", "cost": "6", "power": "9000", "race": "ギアドラゴン", "icon": "", "text": "≪常≫スタートリソース≪常≫【P】《プレイヤー指定：≪ユイ≫》【有効】リソース【効果】あなたのリソースに[ギアドラゴン]が３枚以上ある場合、このカードに緑を追加する。<br>≪自≫【有効】リソース【誘発】先攻プレイヤーの３ターン目のターン終了時。<br>【効果】スクエアにあるあなたの「青の竜の巫女ユイ」に、その下にある「青の竜の巫女ユイ∀」を表向きで重ねて置く。", "src": "real/IG02/IG02-004.jpg", "life": ""}, "IG02-022": {"name": "レゾネーター ヘリカルフォート", "kind": "ゼクス", "color": "青", "cost": "6", "power": "9000", "race": "ギアドラゴン", "icon": "", "text": "≪起≫【P】《プレイヤー指定：≪ユイ≫》【有効】≪自分ターン≫手札【コスト】《青1》スクエアにある《同名》以外のあなたの[ギアドラゴン]を１枚デッキの１番下に置く。<br>【効果】１枚まで引き、このカードをリブートでゼクスのないノーマルスクエアに登場させる。<br>この能力はスクエアにあなたの≪ユニゾン≫しているゼクスがある場合にしかプレイできない。<br>≪起≫【P】《プレイヤー指定：≪ユイ≫》【有効】≪自分ターン１≫スクエア【コスト】あなたの手札を１枚デッキの１番下に置く。<br>【効果】ノーマルスクエアにある相手のゼクスを１枚まで選び、手札に戻す。<br>１回イグニッションする。", "src": "real/IG02/IG02-022.jpg", "life": ""}, "IG12-063": {"name": "ウィズダムギフト ヘリカルフォート", "kind": "ゼクス", "color": "青", "cost": "7", "power": "9000", "race": "ギアドラゴン", "icon": "", "text": "≪常≫【P】《プレイヤー指定：≪ユイ≫》【有効】すべて【効果】あなたのリソースに[ギアドラゴン]が６枚以上ある場合、このカードは≪イグニッション≫を得る。<br>≪起≫【P】《プレイヤー指定：≪ユイ≫》【有効】≪ターン１≫スクエア【コスト】あなたの手札にある[ギアドラゴン]を１枚トラッシュに置く。<br>【効果】ノーマルスクエアにある《同名》以外のコスト８以下のゼクスを１枚選び、デッキの１番上に置く。<br>相手は自分の手札をすべて公開し、元に戻す。", "src": "real/IG12/IG12-063.jpg", "life": ""}, "IG02-038": {"name": "運命に抗う者∀ヘリカルフォート", "kind": "ゼクス", "color": "青", "cost": "8", "power": "11000", "race": "ユニゾン/ギアドラゴン", "icon": "", "text": "≪自≫【有効】スクエア【誘発】このカードが登場する。<br>【効果】ノーマルスクエアにある相手のゼクスを２枚まで選びデッキに戻し、シャッフルする。<br>≪起≫【有効】≪自分ターン１≫スクエア【コスト】《無0》【効果】あなたのデッキの上から７枚公開し、その中にあるカード名に「ヘリカルフォート」を含むゼクスを２枚まで選び、リブートでゼクスのないノーマルスクエアに登場させ、残りを好きな順番でデッキの上に戻す。", "src": "real/IG02/IG02-038.jpg", "life": ""}, "E46-040": {"name": "穿つ典旋 ヘリカルフォート", "kind": "ゼクス", "color": "青緑", "cost": "8", "power": "11000", "race": "ギアドラゴン", "icon": "", "text": "≪自≫【P】《プレイヤー指定：≪ユイ≫》【有効】スクエア【誘発】このカードが登場する。<br>【効果】２枚まで引き、あなたの手札を２枚選び、好きな順番でデッキの下に置く。<br>以下の効果から１つ選び、解決する。<br>●ノーマルスクエアにある相手のゼクスを１枚まで選び、デッキの１番上に置く。<br>●あなたのデッキの１番上をリソースにスリープで置いてよい。<br>≪自≫【P】《プレイヤー指定：≪ユイ≫》【有効】≪ターン１≫スクエア【誘発】相手のコスト６以上のゼクスが登場する。<br>【効果】そのゼクスをリソースにスリープで置いてよい。", "src": "E46/E46-040.png", "life": ""}, "B45-044": {"name": "世界を絆ぐ約束 Type.XIII", "kind": "イベント", "color": "青", "cost": "4", "power": "", "race": "", "icon": "ig", "text": "≪イベント≫【効果】このカードを手札からプレイしていた場合、ノーマルスクエアにある相手のパワー9000以下のゼクスを１枚まで選び、手札に戻す。<br>≪イベント≫【効果】あなたのリソースの枚数以下のコストの、あなたのデュナミスにある青の[パニッシャー]を１枚まで選び、リブートでゼクスのない◎のスクエアに登場させる。", "src": "real/B45/B45-044.jpg", "life": ""}, "E50-078": {"name": "大統領 オーレリア・ブルー", "kind": "アセンション", "color": "青", "cost": "1", "power": "", "race": "", "icon": "", "text": "≪杖≫≪ゼクステンドドライブ≫ゼクステンド・ドライブ！≪起≫【有効】手札【コスト】《無0》【効果】あなたのリソースに青がある場合、このカードをリブートでゼクスとアセンションのないあなたのプレイヤースクエアに登場させる。<br>登場させたならば、このカードは≪シールド≫を２つ得る。<br>≪自≫【有効】スクエア【誘発】このカードが登場する。<br>【効果】以下の効果から１つ選び、解決する。<br>●ノーマルスクエアにある相手のコスト８以下のゼクスを１枚選び、手札に戻す。<br>●ノーマルスクエアにある相手のコスト３以下のゼクスを２枚まで選び、手札に戻す。", "src": "real/E50/E50-078.jpg", "life": "0"}, "E50-087": {"name": "天弓姫 ヴェルジュ", "kind": "アセンション", "color": "緑", "cost": "1", "power": "", "race": "", "icon": "", "text": "≪杖≫≪ゼクステンドドライブ≫ゼクステンド・ドライブ！≪起≫【有効】手札【コスト】《無0》【効果】あなたのリソースに緑がある場合、このカードをリブートでゼクスとアセンションのないあなたのプレイヤースクエアに登場させる。<br>登場させたならば、このカードは≪シールド≫を２つ得る。<br>≪自≫【有効】スクエア【誘発】このカードが登場する。<br>【効果】以下の効果から１つ選び、解決する。<br>●ノーマルスクエアにある相手のパワー11000以下のゼクスを１枚選び、破壊する。<br>●ノーマルスクエアにある相手のパワー5000以下のゼクスを２枚まで選び、破壊する。", "src": "real/E50/E50-087.jpg", "life": "0"}, "B43-068": {"name": "各務原あづみ Exceed boost＜R＞", "kind": "ゼクス エクストラ", "color": "青黒", "cost": "4", "power": "6000", "race": "パニッシャー", "icon": "", "text": "≪自≫【有効】スクエア【誘発】このカードが登場する。<br>【効果】あなたのデッキの１番上を見て、デッキの１番上に置くかトラッシュに置く。<br>１枚まで引く。<br>≪自≫【有効】スクエア【誘発】このカードがスクエアから離れる。<br>【効果】以下の効果から１つ選び、解決する。<br>●ノーマルスクエアにある相手のコスト７以下のゼクスを１枚選び、手札に戻す。<br>●あなたのトラッシュにあるゼクスを１枚選び、手札に戻す。", "src": "real/B43/B43-068.jpg", "life": ""}, "IG02-098": {"name": "真炎竜醒 アストヴェリア", "kind": "ゼクス エクストラ", "color": "無", "cost": "5", "power": "7500", "race": "ウェイカー/トゥルードラゴン", "icon": "", "text": "≪起≫破天降臨【有効】≪自分ターン≫≪デュナミス裏≫【コスト】スクエアにあるあなたのリブートの種族に[ドラゴン]を含むゼクスを２枚トラッシュに置く。<br>【効果】あなたのリソースが６枚以上ある場合、このカードをリブートでゼクスのないノーマルスクエアに登場させる。<br>≪自≫【P】《プレイヤー指定：≪巫女≫》【有効】スクエア【誘発】このカードが登場する。<br>【効果】あなたの手札にあるコスト３以下のゼクスを１枚まで選び、リブートでゼクスのないノーマルスクエアに登場させる。<br>ターン終了時、そのゼクスを手札に戻す。", "src": "real/IG02/IG02-098_h.jpg", "life": ""}, "E37-055": {"name": "≪ロゴパトエトス≫", "kind": "ゼクス エクストラ", "color": "青黒", "cost": "5", "power": "7500", "race": "アバター", "icon": "", "text": "≪常≫【有効】デュナミス【効果】このカードは相手のリソースが４枚以上ある場合にしかプレイできない。<br>≪自≫【有効】スクエア【誘発】このカードが登場する。<br>【効果】あなたのトラッシュから１枚まで選び、チャージに置く。<br>≪起≫【有効】≪自分ターン１≫スクエア【コスト】あなたのチャージを２枚トラッシュに置く。<br>【効果】ノーマルスクエアにある相手のコスト７以下のゼクスを１枚選び、デッキの１番上に置く。", "src": "real/E37/E37-055.jpg", "life": ""}, "E34-052": {"name": "超越の神姫 ミステリア", "kind": "ゼクス エクストラ", "color": "青", "cost": "6", "power": "11000", "race": "アバター", "icon": "", "text": "≪自≫【有効】スクエア【誘発】このカードが登場する。<br>【効果】あなたのリソースに青がある場合、あなたのチャージを３枚選び、トラッシュに置いてよい。<br>３枚置いたならば、スクエアにあるすべての相手のコスト７以下のゼクスを手札に戻す。", "src": "E34/E34-052.png", "life": ""}, "B42-071": {"name": "各務原あづみ Unite＜R＞", "kind": "ゼクス エクストラ", "color": "青白", "cost": "6", "power": "9000", "race": "パニッシャー", "icon": "", "text": "≪自≫【有効】スクエア【誘発】このカードが登場する。<br>【効果】あなたのデッキの上から５枚見て、好きな順番でデッキの上に戻す。<br>≪起≫【有効】≪自分ターン１≫スクエア【コスト】《無0》【効果】１枚引き、１回イグニッションする。", "src": "B42/B42-071.png", "life": ""}, "IG09-096": {"name": "アルティザン“模倣” アルクトゥルス", "kind": "ゼクス エクストラ", "color": "青白緑", "cost": "6", "power": "12000", "race": "アバター", "icon": "", "text": "≪自≫【有効】スクエア【誘発】このカードが登場するか相手のゼクスがカードの能力で登場する。<br>【効果】あなたのデッキの１番上をリソースにスリープで置いてよい。<br>相手は自分のリソースにあるリブートのカードを１枚選び、スリープする。<br>≪起≫【有効】≪相手ターン１≫スクエア【コスト】あなたのチャージを２枚トラッシュに置く。<br>【効果】１枚まで引く。<br>ターン終了時まで、あなたの手札の枚数以下のコストの、現在スクエアにあるすべての相手のゼクスは攻撃できない。", "src": "real/IG09/IG09-096_h.jpg", "life": ""}, "E43-061": {"name": "知青§継承 ユイ", "kind": "ゼクス エクストラ", "color": "青緑", "cost": "7", "power": "9000", "race": "パニッシャー", "icon": "", "text": "≪起≫【P】《プレイヤー指定：≪ユイ≫》【有効】≪自分ターン１≫スクエア【コスト】あなたの手札を１枚トラッシュに置く。<br>【効果】ノーマルスクエアにある相手のコスト８以下のゼクスを１枚選び、デッキの１番上に置く。<br>≪起≫【P】《プレイヤー指定：≪ユイ≫》【有効】≪自分ターン１≫スクエア【コスト】《無0》【効果】１回イグニッションする。<br>このイグニッションでカードをプレイしなかったならば、ターン終了時まで、このカードのパワーを＋4000する。", "src": "E43/E43-061.png", "life": ""}, "IG12-090": {"name": "月夜を彷徨う屍飾神 エンリル", "kind": "ゼクス エクストラ", "color": "赤青白黒緑", "cost": "9", "power": "0", "race": "エンリル/アバター", "icon": "", "text": "≪常≫【有効】スクエア【効果】カードをカードの能力でこのカードのフォースにすることはできない。<br>≪常≫【有効】スクエア【効果】このカードのフォース１枚につき、このカードのパワーを＋4000する。<br>≪自≫【有効】スクエア【誘発】このカードが登場する。<br>【効果】ノーマルスクエアにあるすべての相手の“≪常≫絶界”を持つゼクスを破壊する。", "src": "real/IG12/IG12-090_h.jpg", "life": ""}, "E39-055": {"name": "精霊樹“百目鬼” ユグドラシル", "kind": "ゼクス エクストラ", "color": "緑", "cost": "10", "power": "0", "race": "アバター", "icon": "", "text": "≪常≫【有効】スクエア【効果】カードをカードの能力でこのカードのフォースにすることはできない。<br>このカードのフォースにあるすべてのゼクスのパワーの合計分、このカードのパワーを増やす。<br>≪自≫【有効】スクエア【誘発】このカードが登場する。<br>【効果】このカードのフォースを１枚選び、トラッシュに置く。<br>置いたならば、あなたのデッキの上から４枚公開し、その中にあるコスト６以下のゼクスを１枚まで選び、リブートでゼクスのないノーマルスクエアに登場させ、残りを元に戻し、シャッフルする。<br>ターン終了時、そのゼクスをリソースにスリープで置く。", "src": "real/E39/E39-055.jpg", "life": ""}, "IG14-087": {"name": "【奸雄招来】和修吉", "kind": "シフト", "color": "緑", "cost": "", "power": "", "race": "", "icon": "", "text": "≪自≫【有効】スクエア【誘発】このカードにシフトする。<br>【効果】このカードのパワーが15000以上の場合、あなたのリソースを２枚選び、リブートする。<br>≪自≫【有効】スクエア【誘発】このカードが攻撃によって相手のゼクスを破壊する。<br>【効果】あなたのデッキの上から２枚リソースにスリープで置き、あなたのリソースにある緑のゼクスを１枚まで選び、手札に戻す。<br>剣臨条件：《緑2》を支払う／剣臨器：緑のパワー11000以上のゼクス", "src": "IG14/IG14-087.png", "life": ""}, "B31-092": {"name": "恩愛の『黎明』エンキ", "kind": "シフト", "color": "無", "cost": "", "power": "", "race": "", "icon": "", "text": "剣臨条件：あなたのリソースにカードが５枚以上剣臨器：種族に[ドラゴン]を含むコスト５以上のゼクス≪常≫【有効】すべて【効果】デュナミスを構築する際、「恩愛の『黎明』エンキ」か「怨讐の『氾慄』エンリル」をデッキに１枚まで入れることができる。<br>≪常≫【P】《プレイヤー指定：≪巫女≫》【有効】スクエア【効果】スクエアにあるすべてのあなたのゼクスのコストは１増え、スクエアにあるすべての相手のゼクスのコストは１減る。<br>ただし、０以下にならない。<br>≪自≫【P】《プレイヤー指定：≪巫女≫》【有効】スクエア【誘発】このカードにシフトする。<br>【効果】あなたのトラッシュにある種族に[ドラゴン]を含むゼクスを１枚選び、手札に戻す。", "src": "real/B31/B31-092_h.jpg", "life": ""}, "E21-034": {"name": "ぴかぴかの新入生テオゴニアス", "kind": "シフト", "color": "無", "cost": "", "power": "", "race": "", "icon": "", "text": "剣臨条件：あなたのリソースにカードが５枚以上剣臨器：種族に[ドラゴン]を含むコスト５以上のゼクス≪自≫【P】《プレイヤー指定：≪巫女≫》【有効】スクエア【誘発】このカードにシフトする。<br>【効果】あなたのデッキの１番上のカードをリソースにスリープで置き、あなたのリソースにあるゼクスを１枚選び、手札に戻す。", "src": "E21/E21-034.png", "life": ""}, "E50-089": {"name": "てぃありん☆さんだー", "kind": "イベント エクストラ", "color": "無", "cost": "1", "power": "", "race": "", "icon": "", "text": "≪常≫【有効】デュナミス【効果】このカードをプレイする際、コストを支払うかわりにあなたの手札を２枚好きな順番でデッキの下に置いてよい。<br>≪イベント≫【効果】ノーマルスクエアにあるこのターンの間にカードの能力で登場した相手の元々のコストが３以下のゼクスを１枚選び、破壊する。<br>≪起≫【有効】≪デュナミス表≫【コスト】《無1》【効果】このカードを裏向きにする。", "src": "E50/E50-089.png", "life": ""}, "B48-072": {"name": "征展星“ホロロギウム” パーライン", "kind": "アセンション エクストラ", "color": "青", "cost": "3", "power": "", "race": "", "icon": "", "text": "≪常≫【有効】デュナミス【効果】あなたが後攻プレイヤーの場合、このカードのコストを－１する。<br>≪常≫絶界≪自≫【有効】スクエア【誘発】このカードが登場する。<br>【効果】あなたのデッキの上から７枚見て、その中から２枚まで選び、手札に加え、残りを元に戻し、シャッフルする。<br>ノーマルスクエアにある相手のゼクスを３枚まで選び、手札に戻す。<br>（あなたはアセンション エクストラを１ゲームに１回しかプレイできない。）<br>（アセンションはプレイヤースクエアにしか登場できず、次の自分のターンのリブートフェイズ開始時に破壊される。）", "src": "B48/B48-072.png", "life": "4"}, "E46-053": {"name": "星界統帥”伍” ヴィヴァーチェ", "kind": "アセンション エクストラ", "color": "無", "cost": "3", "power": "", "race": "", "icon": "", "text": "≪常≫【有効】デュナミス【効果】あなたが後攻プレイヤーの場合、このカードのコストを－１する。<br>≪常≫絶界≪常≫【有効】スクエア【効果】あなたのリソースに種族に[ドラゴン]を含むカードが３枚以上ある場合、各ターンに相手が初めて≪起≫能力をプレイする際、その能力のコストに《無1》を追加する。<br>≪自≫【有効】スクエア【誘発】このカードが登場する。<br>【効果】ノーマルスクエアにある相手のゼクスを２枚まで選び、破壊する。<br>（あなたはアセンション エクストラを１ゲームに１回しかプレイできない。）<br>（アセンションはプレイヤースクエアにしか登場できず、次の自分のターンのリブートフェイズ開始時に破壊される。）", "src": "E46/E46-053.png", "life": ""}, "IG02-053": {"name": "青の竜の巫女ユイ∀", "kind": "プレイヤー エクストラ", "color": "青", "cost": "", "power": "", "race": "", "icon": "", "text": "≪自≫【有効】スクエア【誘発】このカードがプレイヤーの上に置かれる。<br>【効果】あなたはライフシールドを２つ得る。<br>（ライフシールドが消滅した際、あなたのデッキの１番上をチャージに置いてよい。）<br>≪起≫【有効】≪自分ターン≫スクエア【コスト】《青3》【効果】このカードが≪ユニゾン≫していない場合、このカードとあなたの手札にある「運命に抗う者∀ヘリカルフォート」１枚は≪ユニゾン≫し１枚のゼクスになり、そのゼクスは≪シールド≫を１つ得る。<br>≪常≫【有効】スクエア【効果】このカードが≪シールド≫を持っている場合、このカードは以下の能力を得る。<br>“≪常≫絶界”<br>クライシス《プレイヤー指定：≪ユイ≫》：あなたがダメージを受けて、あなたのライフが２以下になる。", "src": "real/IG02/IG02-053_h.jpg", "life": ""}, "B06-105": {"name": "青の竜の巫女ユイ", "kind": "プレイヤー", "color": "青", "cost": "", "power": "", "race": "", "icon": "", "text": "", "src": "B06/B06-105.png", "life": ""}, "E40-058": {"name": "知青§結望 ユイ", "kind": "マーカー（リンク）", "color": "", "cost": "0", "power": "0", "race": "", "icon": "", "text": "≪常≫【有効】スクエア【効果】すべてのあなたの「知青§結魂 ヘリカルフォート」は≪イグニッション≫を得る。<br>≪自≫【有効】スクエア【誘発】このリンクがあるスクエアにあなたのゼクスがメインフェイズに登場する。<br>【効果】あなたのデッキの上から３枚見てよい。<br>見たならば、好きな順番でデッキの上に戻し、ターン終了時まで、あなたはこの能力をプレイできない。<br>≪自≫【有効】スクエア【誘発】スクエアにこのリンク以外のあなたのリンクが置かれる。<br>【効果】このリンクを消滅させる。", "src": "E40/E40-058.png", "life": ""}};
+</script>
+<script>
+
+/* =====================================================================
+   Z/X バトル（對戰電腦）— 規則引擎
+   依據：Z/X 総合ルール Ver. 6.9.4
+   ===================================================================== */
+var IMG_BASE = "https://haronomagia.com/zxcard/images/";
+var DECK_CODE = "deck,B07-021,B07-021,E11-011,IG02-003,IG02-003,IG02-003,IG02-003,B49-055,B49-055,B49-055,B49-055,E49-028,E49-028,E43-039,E43-039,E43-039,E43-039,E40-034,E40-034,E40-034,E40-034,E40-018,E40-018,E40-018,E40-018,B06-032,B06-032,B06-032,IG02-004,IG02-022,IG02-022,IG02-022,IG02-022,IG12-063,IG12-063,IG12-063,IG12-063,IG02-038,IG02-038,IG02-038,IG02-038,E46-040,E46-040,E46-040,B45-044,B45-044,B45-044,B45-044,E50-078,E50-087,B43-068,IG02-098,E37-055,E34-052,B42-071,IG09-096,E43-061,IG12-090,E39-055,IG14-087,B31-092,E21-034,E21-034,E50-089,B48-072,E46-053,IG02-053,B06-105";
+var HUMAN = 0, CPU = 1;
+var PN = ["你", "電腦"];
+var S = null, C = {}, UID = 0;
+var BUSY = false;
+
+/* ---------- 基本工具 ---------- */
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+function opp(p){ return 1 - p; }
+function shuffle(a){ for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function sleepMs(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+function cpuWait(){ return sleepMs($("optFast") && $("optFast").checked ? 60 : 420); }
+function log(msg, p){
+	var d = document.createElement("div");
+	d.className = p === 0 ? "p0" : p === 1 ? "p1" : "sys";
+	d.innerHTML = msg;
+	var L = $("log"); if (L) { L.prepend(d); }
+}
+function R(u){ return CARDS[C[u].id]; }
+function cname(u){ return "《" + esc(R(u).name) + "》"; }
+
+/* ---------- 卡片情報 ---------- */
+function baseKind(u){ return R(u).kind; }
+function kindOf(u){ return C[u].pex ? "ゼクス" : R(u).kind; }
+function isZexKind(k){ return k === "ゼクス" || k === "ゼクス エクストラ"; }
+function isAscKind(k){ return k === "アセンション" || k === "アセンション エクストラ"; }
+function isZex(u){ return isZexKind(kindOf(u)); }
+function isAsc(u){ return isAscKind(kindOf(u)); }
+function isExtra(u){ var k = R(u).kind; return k === "ゼクス エクストラ" || k === "アセンション エクストラ" || k === "イベント エクストラ"; }
+function namesOf(u){
+	var a = [R(u).name], c = C[u];
+	if (c.shift != null) a.push(R(c.shift).name);
+	if (c.pex != null) a.push(R(c.pex).name);
+	return a;
+}
+function nameHas(u, s){ return namesOf(u).some(function(n){ return n.indexOf(s) >= 0; }); }
+function sameName(a, b){ var na = namesOf(a), nb = namesOf(b); return na.some(function(n){ return nb.indexOf(n) >= 0; }); }
+function racesOf(u){
+	var a = (R(u).race || "").split("/").filter(Boolean), c = C[u];
+	if (c.shift != null) a = a.concat((R(c.shift).race || "").split("/").filter(Boolean));
+	return a;
+}
+function hasRace(u, r){ return racesOf(u).indexOf(r) >= 0; }
+function isGear(u){ return hasRace(u, "ギアドラゴン"); }
+function isDragon(u){ return racesOf(u).some(function(r){ return r.indexOf("ドラゴン") >= 0; }); }
+var COLS = ["赤", "青", "白", "黒", "緑"];
+function colorsOf(u){
+	var s = R(u).color || "", c = C[u];
+	if (c.shift != null) s += R(c.shift).color || "";
+	if (c.pex != null) s += R(c.pex).color || "";
+	if (c.zone === "res" && c.id === "IG02-004" && resGearCount(c.owner) >= 3) s += "緑";
+	var out = []; COLS.forEach(function(k){ if (s.indexOf(k) >= 0) out.push(k); });
+	return out;
+}
+function hasColor(u, col){ return colorsOf(u).indexOf(col) >= 0; }
+function baseCost(u){ var v = parseInt(R(u).cost, 10); return isNaN(v) ? 0 : v; }
+function costOf(u){
+	var c = C[u], v = baseCost(u);
+	if (c.zone === "sq") {
+		[0, 1].forEach(function(q){
+			if (!pOK(q, "巫女")) return;
+			sqZexes(q).forEach(function(z){ if (C[z].shift != null && C[C[z].shift].id === "B31-092") v += (c.ctrl === q ? 1 : -1); });
+		});
+		if (v < 1 && baseCost(u) >= 1) v = 1;
+	}
+	return Math.max(0, v);
+}
+function basePower(u){
+	var c = C[u], v = parseInt(R(u).power, 10); if (isNaN(v)) v = 0;
+	if (R(u).text.indexOf("オーバードライブ") >= 0 && c.zone === "sq" && (c.how === "ign" || c.how === "life")) v = 15000;
+	return v;
+}
+function powerOf(u){
+	var c = C[u], v = basePower(u);
+	(c.buffs || []).forEach(function(b){ if (b.turn === S.turn) v += b.v; });
+	return v;
+}
+function hasIGIcon(u){
+	var r = R(u), p = C[u].owner;
+	if ((r.icon || "").split(" ").indexOf("ig") >= 0) return true;
+	if (C[u].id === "IG12-063" && pOK(p, "ユイ") && resGearCount(p) >= 6) return true;
+	if (C[u].id === "E40-034" && linkOf(p) >= 0) return true;
+	return false;
+}
+function txt(u){ return R(u).text || ""; }
+function isVB(u){ return txt(u).indexOf("≪S≫ヴォイドブリンガー") >= 0; }
+function isLR(u){ return txt(u).indexOf("≪S≫ライフリカバリー") >= 0; }
+function hasZekkai(u){
+	var c = C[u];
+	if (c.zone !== "sq") return false;
+	if (txt(u).indexOf("≪常≫絶界") >= 0 && C[u].id !== "IG02-053") return true;
+	if (c.pex != null && (c.shield || 0) > 0) return true;
+	return false;
+}
+// 【P】プレイヤー指定：自分のプレイヤー名に含まれるか
+function pOK(p, nm){
+	var P = S.P[p], u = P.player;
+	if (u == null) return false;
+	var n = R(u).name + (P.pexUp && P.pex != null ? R(P.pex).name : "");
+	return n.indexOf(nm) >= 0;
+}
+
+/* ---------- 盤面 ---------- */
+// スクエア 0..8：P0（你）在下方，P0 的プレイヤースクエア＝7，P1＝1
+function psOf(p){ return p === 0 ? 7 : 1; }
+function isNormal(i){ return i !== 1 && i !== 7; }
+function adj(i){ var r = Math.floor(i / 3), c = i % 3, a = []; if (r > 0) a.push(i - 3); if (r < 2) a.push(i + 3); if (c > 0) a.push(i - 1); if (c < 2) a.push(i + 1); return a; }
+function absSq(p, rel){ return p === 0 ? rel : 8 - rel; }
+var DIAG = { "E11": [3, 5, 6, 7, 8], "B45": [0, 2, 3, 4, 5, 6, 7, 8] };   // ◎（以自己為下方的相對位置）
+function sqZexes(p){ var a = []; for (var i = 0; i < 9; i++) { var z = S.sq[i].z; if (z != null && C[z].ctrl === p) a.push(z); } return a; }
+function allSqZexes(){ var a = []; for (var i = 0; i < 9; i++) if (S.sq[i].z != null) a.push(S.sq[i].z); return a; }
+function sqOf(u){ return C[u].zone === "sq" ? C[u].sq : -1; }
+function onNormal(u){ var i = sqOf(u); return i >= 0 && isNormal(i); }
+function linkOf(p){ for (var i = 0; i < 9; i++) if (S.sq[i].link && S.sq[i].link.owner === p) return i; return -1; }
+// 一般プレイで登場できるスクエア（806.1a）
+function playSquares(p, u){
+	var out = [];
+	for (var i = 0; i < 9; i++) {
+		if (i === psOf(opp(p))) continue;
+		var z = S.sq[i].z;
+		if (z != null) { if (C[z].ctrl !== p) continue; if (C[z].sleep || isAsc(z)) continue; }
+		out.push(i);
+	}
+	return out;
+}
+// 「ゼクスのない…」スクエア
+function emptySquares(p, filter){
+	var out = [];
+	for (var i = 0; i < 9; i++) {
+		if (S.sq[i].z != null) continue;
+		if (filter === "normal" && !isNormal(i)) continue;
+		if (Array.isArray(filter) && filter.indexOf(i) < 0) continue;
+		if (i === psOf(opp(p)) && filter !== "any") continue;
+		out.push(i);
+	}
+	return out;
+}
+function diagSquares(p, key){ return DIAG[key].map(function(r){ return absSq(p, r); }); }
+
+/* ---------- 遊戲狀態 ---------- */
+function newPlayer(){
+	return {deck: [], hand: [], res: [], life: [], charge: [], trash: [], remove: [], dyna: [], dynaUp: {},
+		player: null, pex: null, pexUp: false, lifeShield: 0, pendDmg: 0, crisisDone: false,
+		zdUsed: false, anexUsed: false, raidTurn: -1, hatenTurn: -1, extraTurn: -1, shiftTurn: -1, evexTurn: -1, unisonTurn: -1,
+		abilUsedTurn: -1, once: {}, linkLookTurn: -1, firstAbilTurn: -1};
+}
+function newCard(id, owner){ var u = ++UID; C[u] = {u: u, id: id, owner: owner, ctrl: owner, zone: "none", sleep: false, dmg: 0, shield: 0, buffs: []}; return u; }
+function zoneArr(p, z){ var P = S.P[p]; return {deck: P.deck, hand: P.hand, res: P.res, life: P.life, charge: P.charge, trash: P.trash, remove: P.remove, dyna: P.dyna}[z]; }
+
+/* ---------- 移動 ---------- */
+// 離開目前位置（不觸發任何東西）
+function detach(u){
+	var c = C[u];
+	if (c.zone === "sq") { if (S.sq[c.sq].z === u) S.sq[c.sq].z = null; }
+	else if (c.zone === "pl") { }
+	else if (c.zone !== "none" && c.zone !== "temp") { var a = zoneArr(c.owner, c.zone); var i = a.indexOf(u); if (i >= 0) a.splice(i, 1); }
+	c.zone = "none";
+}
+// 移到指定區域。dest: hand / deckTop / deckBottom / deck(之後洗) / res / resSleep / charge / trash / remove / life / dyna / dynaDown
+function moveTo(u, dest, opt){
+	opt = opt || {};
+	var c = C[u], from = c.zone, p = c.owner;
+	var wasSq = from === "sq";
+	if (wasSq) leaveSquare(u, dest);
+	detach(u);
+	// エクストラエフェクト（911）
+	if (isExtra(u) && dest !== "dyna" && dest !== "dynaDown") { dest = "dyna"; }
+	var P = S.P[p];
+	c.sleep = false; c.dmg = 0; c.shield = 0; c.buffs = []; c.how = null; c.noAtk = null; c.retEnd = null; c.resEnd = null;
+	if (dest === "hand") { P.hand.push(u); c.zone = "hand"; }
+	else if (dest === "deckTop") { P.deck.push(u); c.zone = "deck"; }
+	else if (dest === "deckBottom") { P.deck.unshift(u); c.zone = "deck"; }
+	else if (dest === "deck") { P.deck.push(u); c.zone = "deck"; }
+	else if (dest === "res" || dest === "resSleep") { P.res.push(u); c.zone = "res"; c.sleep = dest === "resSleep"; }
+	else if (dest === "charge") { P.charge.push(u); c.zone = "charge"; }
+	else if (dest === "trash") { P.trash.push(u); c.zone = "trash"; }
+	else if (dest === "remove") { P.remove.push(u); c.zone = "remove"; }
+	else if (dest === "life") { P.life.push(u); c.zone = "life"; }
+	else if (dest === "dyna") { P.dyna.push(u); c.zone = "dyna"; P.dynaUp[u] = true; }
+	else if (dest === "dynaDown") { P.dyna.push(u); c.zone = "dyna"; P.dynaUp[u] = false; }
+	c.ctrl = p;
+}
+// 離開スクエア時的處理：シフト→デュナミス表、ユニゾン→プレイヤー エクストラ回到プレイヤー上、離場誘發
+function leaveSquare(u, dest){
+	var c = C[u], p = c.ctrl;
+	// 離場誘發（最終情報）
+	if (FX[c.id] && FX[c.id].leave && !S.noLeaveTrig) S.trigQ.push({p: p, u: u, kind: "leave", run: FX[c.id].leave, label: R(u).name + "（離場）"});
+	if (c.shift != null) { var s = c.shift; c.shift = null; C[s].zone = "none"; S.P[C[s].owner].dyna.push(s); C[s].zone = "dyna"; S.P[C[s].owner].dynaUp[s] = true; log(cname(s) + " 回到デュナミス（表向き）", p); }
+	if (c.pex != null) {
+		var x = c.pex; c.pex = null; var P = S.P[p];
+		P.pexUp = true; C[x].zone = "pl"; P.unisonZ = null;
+		log("ユニゾン解除：" + cname(x) + " 回到プレイヤーの上", p);
+		pushTrig(p, x, "placedOnPlayer", FX["IG02-053"].onPlayer, "ユイ∀（プレイヤーの上に置かれた）");
+	}
+}
+// 破壊（1008）：スクエアのゼクス／アセンション→チャージ
+function destroy(u, by){
+	var c = C[u];
+	if (c.zone !== "sq") return false;
+	var p = c.ctrl;
+	log(cname(u) + " 被破壞", p);
+	if (by) S.lastDestroyedBy = by;
+	moveTo(u, "charge");
+	return true;
+}
+function toHand(u){ log(cname(u) + " 回到手牌" + (isExtra(u) ? "（エクストラ→デュナミス表向き）" : ""), C[u].ctrl); moveTo(u, "hand"); }
+function toDeckTop(u){ log(cname(u) + " 放到牌庫頂" + (isExtra(u) ? "（エクストラ→デュナミス表向き）" : ""), C[u].ctrl); moveTo(u, "deckTop"); }
+function toDeckBottom(u){ moveTo(u, "deckBottom"); }
+function toResSleep(u){ log(cname(u) + " 以スリープ放進リソース" + (isExtra(u) ? "（エクストラ→デュナミス表向き）" : ""), C[u].ctrl); moveTo(u, "resSleep"); }
+function trashCard(u){ moveTo(u, "trash"); }
+
+// 登場（スクエアに置く）。how: play / ign / life / effect / unison
+function enterSquare(u, i, how, opt){
+	opt = opt || {};
+	var c = C[u], p = opt.ctrl != null ? opt.ctrl : c.owner;
+	var old = S.sq[i].z;
+	detach(u);
+	if (old != null) {
+		// 不正スクエアエフェクト（905）：同じ支配者なら古いほうをトラッシュ
+		if (C[old].ctrl === p) { log("不正スクエア：" + cname(old) + " 被送進墓地", p); S.noLeaveTrig = false; moveTo(old, "trash"); }
+		else { log("無法登場（格子上有對手的ゼクス）", p); moveTo(u, "trash"); return false; }
+	}
+	S.sq[i].z = u; c.zone = "sq"; c.sq = i; c.ctrl = p;
+	c.sleep = !!opt.sleep; c.dmg = 0; c.buffs = []; c.how = how; c.enterTurn = S.turn; c.enterPhase = S.phase;
+	c.shield = (isAsc(u) ? (parseInt(R(u).life, 10) || 0) : 0) + (opt.shield || 0);
+	log(cname(u) + " 登場在 " + sqName(i, p) + (c.sleep ? "（スリープ）" : ""), p);
+	// 自分の登場時能力
+	var fx = FX[c.id];
+	if (fx && fx.enter) pushTrig(p, u, "enter", fx.enter, R(u).name + "（登場）", {how: how});
+	if (c.pex != null && FX["IG02-038"].enter && c.id !== "IG02-038") { }
+	// 相手の監視能力
+	[0, 1].forEach(function(q){
+		sqZexes(q).forEach(function(w){
+			if (w === u) return;
+			var wf = FX[C[w].id];
+			if (wf && wf.watch) wf.watch.forEach(function(wa){ if (wa.cond(w, u, how)) pushTrig(q, w, "watch", wa.run, R(w).name + "（" + wa.label + "）", {u: u, how: how}); });
+		});
+	});
+	// リンクの誘發（知青§結望 ユイ）
+	var L = S.sq[i].link;
+	if (L && L.owner === p && S.phase === "MAIN" && isZex(u) && S.P[p].linkLookTurn !== S.turn) pushTrig(p, null, "link", linkLook, "知青§結望 ユイ（リンク）", {sq: i});
+	return true;
+}
+function sqName(i, p){
+	var me = p == null ? 0 : p;
+	var names = ["敵軍左", "對手P", "敵軍右", "中央左", "中央", "中央右", "自軍左", "自軍P", "自軍右"];
+	var rel = me === 0 ? i : 8 - i;
+	return "[" + names[rel] + "]";
+}
+
+/* ---------- 誘發佇列 ---------- */
+function pushTrig(p, u, kind, run, label, data){ S.trigQ.push({p: p, u: u, kind: kind, run: run, label: label, data: data || {}}); }
+async function resolveTriggers(){
+	var guard = 0;
+	while (S.winner == null && guard++ < 200) {
+		await ruleEffects();
+		if (S.winner != null) return;
+		if (!S.trigQ.length) return;
+		// 808.2a：複數個誘發時由ターンプレイヤー選擇先處理哪一個
+		var idx = 0;
+		if (S.trigQ.length > 1) {
+			if (S.tp === HUMAN && !window.__autoHuman) {
+				var items = S.trigQ.map(function(t){ return {label: (t.p === HUMAN ? "【你】" : "【電腦】") + t.label, u: t.u != null && C[t.u] ? t.u : null}; });
+				var k = await humanAsk({k: "menu", title: "誘發能力的處理順序", text: "有 " + S.trigQ.length + " 個能力同時誘發，選擇要先處理哪一個", items: items, noCancel: true});
+				idx = k >= 0 ? k : 0;
+			} else { idx = S.trigQ.findIndex(function(t){ return t.p === S.tp; }); if (idx < 0) idx = 0; }
+		}
+		var t = S.trigQ.splice(idx, 1)[0];
+		try { await t.run(t.u, t.p, t.data || {}); }
+		catch (e) { console.error(e); log("⚠ 效果處理錯誤：" + esc(e.message)); }
+		render();
+	}
+}
+
+/* ---------- ルールエフェクト（900） ---------- */
+async function ruleEffects(){
+	var guard = 0, again = true;
+	while (again && guard++ < 50 && S.winner == null) {
+		again = false;
+		// リロード（902）
+		for (var p = 0; p < 2; p++) {
+			var P = S.P[p];
+			if (!P.deck.length && P.trash.length) {
+				P.trash.slice().forEach(function(u){ detach(u); P.deck.push(u); C[u].zone = "deck"; });
+				shuffle(P.deck);
+				log("リロード：墓地洗回牌庫", p);
+				if (P.life.length) {
+					var lu = await choose(opp(p), {k: "life", p: p, text: "リロード：選 1 張" + PN[p] + "的ライフ移到チャージ", ai: function(){ return P.life[Math.floor(Math.random() * P.life.length)]; }});
+					moveTo(lu, "charge"); log("リロード：ライフ 1 張移到チャージ（不是傷害）", p);
+				}
+				again = true;
+			}
+		}
+		// 敗北（903）
+		var lose = [0, 1].filter(function(q){ return !S.P[q].life.length || (!S.P[q].deck.length && !S.P[q].trash.length); });
+		if (lose.length) { endGame(lose.length === 2 ? -1 : opp(lose[0])); return; }
+		// 致死ダメージ（904）
+		allSqZexes().forEach(function(z){
+			if (isZex(z)) { if (powerOf(z) <= 0 || (C[z].dmg > 0 && C[z].dmg >= powerOf(z))) { log("致死ダメージ：" + cname(z), C[z].ctrl); destroy(z); again = true; } }
+			else if (isAsc(z)) { if ((C[z].shield || 0) <= 0 && C[z].dmg > 0) { log("アセンション破壞：" + cname(z), C[z].ctrl); destroy(z); again = true; } }
+		});
+		if (again) continue;
+		// チャージ超過（906）
+		for (var q = 0; q < 2; q++) {
+			var Q = S.P[q];
+			if (Q.charge.length > 4) {
+				var n = Q.charge.length - 4;
+				var sel = await choose(q, {k: "pick", uids: Q.charge.slice(), min: n, max: n, text: "チャージ超過上限 4 張，選 " + n + " 張送進墓地", ai: function(us){ return aiPickCharge(us, n); }});
+				sel.forEach(function(u){ moveTo(u, "trash"); });
+				log("チャージ超過：" + n + " 張送進墓地", q);
+				again = true;
+			}
+		}
+		if (again) continue;
+		// プレイヤーダメージ（907）：ターンプレイヤー優先
+		var order = [S.tp, opp(S.tp)];
+		for (var k = 0; k < 2; k++) {
+			var d = order[k];
+			if (S.P[d].pendDmg > 0) { S.P[d].pendDmg--; await playerDamage(d); again = true; break; }
+		}
+		if (again) continue;
+		// クライシス（910）
+		for (var c2 = 0; c2 < 2; c2++) {
+			var X = S.P[c2];
+			if (X.crisisPending && !X.crisisDone && X.pex != null && !X.pexUp) {
+				X.crisisPending = false;
+				var ok = await choose(c2, {k: "yn", text: "クライシス：要把「青の竜の巫女ユイ∀」翻開重疊在プレイヤー上嗎？（得到ライフシールド 2 個）", ai: true});
+				if (ok) { X.crisisDone = true; X.pexUp = true; C[X.pex].zone = "pl"; log("クライシス！" + cname(X.pex) + " 重疊在プレイヤー上", c2); pushTrig(c2, X.pex, "placedOnPlayer", FX["IG02-053"].onPlayer, "ユイ∀（プレイヤーの上に置かれた）"); }
+				again = true;
+			}
+		}
+	}
+}
+// プレイヤーへのダメージ 1 點の処理（907.2）
+async function playerDamage(d){
+	var P = S.P[d];
+	if (!P.life.length) return;
+	var lu = await choose(opp(d), {k: "life", p: d, text: "選 1 張" + PN[d] + "的ライフ翻開", ai: function(){ return P.life[Math.floor(Math.random() * P.life.length)]; }});
+	log(PN[d] + " 的ライフ翻開：" + cname(lu), d);
+	S.reveal = lu; render();
+	var played = false;
+	if (hasIGIcon(lu)) {
+		var can = canPlayFree(d, lu);
+		if (can) {
+			var yes = await choose(d, {k: "yn", text: cname(lu).replace(/<[^>]+>/g, "") + " 有イグニッションアイコン。要免費打出嗎？", card: lu, ai: aiWantPlay(d, lu)});
+			if (yes) {
+				detach(lu); C[lu].zone = "temp";
+				played = await playCard(d, lu, "life");
+				if (!played && C[lu].zone === "temp") { moveTo(lu, "charge"); log("→ 放進チャージ", d); }
+				if (played && C[lu].zone === "sq" && C[lu].how === "life") {
+					var mine = S.P[d].life.length, theirs = S.P[opp(d)].life.length;
+					if (isLR(lu) && mine <= theirs && S.P[d].deck.length) { moveTo(topOf(d), "life"); log("ライフリカバリー：牌庫頂 1 張放進ライフ", d); }
+					if (isVB(lu) && mine <= theirs) {
+						var vt = allSqZexes().filter(function(z){ return isZex(z) && z !== lu && !hasZekkai(z); });
+						if (vt.length) {
+							var vs = await choose(d, {k: "pick", uids: vt, min: 0, max: 1, text: "ヴォイドブリンガー：可以選場上 1 張ゼクス送進墓地", ai: function(us){ var o = us.filter(function(z){ return C[z].ctrl !== d; }); return o.length ? [aiBestTarget(o)] : []; }});
+							vs.forEach(function(z){ log("ヴォイドブリンガー：" + cname(z) + " 送進墓地", d); moveTo(z, "trash"); });
+						}
+					}
+				}
+			}
+		}
+	}
+	if (!played && C[lu].zone === "life") { moveTo(lu, "charge"); log("→ 放進チャージ", d); }
+	else if (!played && C[lu].zone === "temp") { moveTo(lu, "charge"); }
+	S.reveal = null;
+	if (P.life.length <= 2 && P.pex != null && !P.pexUp && !P.crisisDone && pOK(d, "ユイ")) P.crisisPending = true;
+}
+// ダメージを与える（1002.3）
+async function damagePlayer(d, n, byOpp){
+	var P = S.P[d];
+	if (byOpp && P.unisonZ != null) { log(PN[d] + " 有ユニゾン狀態的ゼクス，不受對手卡片造成的傷害", d); return; }
+	for (var i = 0; i < n; i++) {
+		if (P.lifeShield > 0) {
+			P.lifeShield--; log(PN[d] + " 的ライフシールド消滅（剩 " + P.lifeShield + "）", d);
+			if (P.deck.length && await choose(d, {k: "yn", text: "ライフシールド消滅：要把牌庫頂 1 張放進チャージ嗎？（可以不放）", ai: S.P[d].charge.length < 4})) { var top = P.deck[P.deck.length - 1]; moveTo(top, "charge"); log("牌庫頂 1 張放進チャージ", d); }
+			continue;
+		}
+		P.pendDmg++; S.dmgTurn = S.turn;
+	}
+}
+function endGame(w){
+	if (S.winner != null) return;
+	S.winner = w;
+	var t = w === -1 ? "平手" : (w === HUMAN ? "你贏了！" : "電腦獲勝");
+	log("=== 遊戲結束：" + t + " ===");
+	$("winText").innerHTML = t + '<br><button class="btn pri" style="margin-top:14px" onclick="quitBattle()">回到首頁</button> <button class="btn" style="margin-top:14px" onclick="document.getElementById(\'winBox\').classList.remove(\'on\')">查看盤面</button>';
+	$("winBox").classList.add("on");
+	render();
+}
+</script>
+<script>
+/* ---------- コストと支払い（805） ---------- */
+function resGearCount(p){ return S.P[p].res.filter(function(u){ return isGear(u); }).length; }
+function resDragonCount(p){ return S.P[p].res.filter(function(u){ return isDragon(u); }).length; }
+function resHasColor(p, col){ return S.P[p].res.some(function(u){ return hasColor(u, col); }); }
+// 卡片本身的支払い：色＝卡片的所有色，點數＝コスト
+function playCostSpec(p, u, from){
+	var n = baseCost(u);
+	if (R(u).kind === "アセンション エクストラ" && p !== S.first) n = Math.max(0, n - 1);
+	var cols = [];
+	COLS.forEach(function(k){ if ((R(u).color || "").indexOf(k) >= 0) cols.push(k); });
+	return {cols: cols, n: n};
+}
+function combos(arr, k){ var out = []; (function rec(s, cur){ if (cur.length === k) { out.push(cur.slice()); return; } for (var i = s; i < arr.length; i++) { cur.push(arr[i]); rec(i + 1, cur); cur.pop(); } })(0, []); return out; }
+// 找出支払い用的リソース（null＝付不出）
+function findPayment(p, spec){
+	if (!spec || spec.n <= 0) return [];
+	var avail = S.P[p].res.filter(function(u){ return !C[u].sleep; });
+	if (avail.length < spec.n) return null;
+	var cols = spec.cols || [];
+	var sets = cols.length <= spec.n ? [cols] : combos(cols, spec.n);
+	var best = null;
+	sets.forEach(function(req){
+		var used = [];
+		var ok = (function assign(i){
+			if (i === req.length) return true;
+			var cand = avail.filter(function(u){ return used.indexOf(u) < 0 && hasColor(u, req[i]); });
+			cand.sort(function(a, b){ return colorsOf(a).length - colorsOf(b).length; });
+			for (var j = 0; j < cand.length; j++) { used.push(cand[j]); if (assign(i + 1)) return true; used.pop(); }
+			return false;
+		})(0);
+		if (!ok) return;
+		var rest = avail.filter(function(u){ return used.indexOf(u) < 0; });
+		rest.sort(function(a, b){ return colorsOf(a).length - colorsOf(b).length; });
+		var pay = used.concat(rest.slice(0, spec.n - used.length));
+		if (pay.length === spec.n && (!best || pay.length < best.length)) best = pay;
+	});
+	return best;
+}
+function canPay(p, spec){ return findPayment(p, spec) !== null; }
+// 選んだリソースで支払えるか（805.3）
+function payValid(sel, spec){
+	if (!spec || spec.n <= 0) return sel.length === 0;
+	if (sel.length !== spec.n) return false;
+	if (sel.some(function(u){ return C[u].sleep; })) return false;
+	var cols = spec.cols || [];
+	var sets = cols.length <= spec.n ? [cols] : combos(cols, spec.n);
+	return sets.some(function(req){
+		var used = [];
+		return (function assign(i){
+			if (i === req.length) return true;
+			for (var j = 0; j < sel.length; j++) { var u = sel[j]; if (used.indexOf(u) < 0 && hasColor(u, req[i])) { used.push(u); if (assign(i + 1)) return true; used.pop(); } }
+			return false;
+		})(0);
+	});
+}
+// 支払うリソースを選ぶ（まだスリープしない）：人類＝手動選擇，CPU＝自動。null＝取消／付不出
+async function choosePayment(p, spec, title){
+	if (!spec || spec.n <= 0) return [];
+	var auto = findPayment(p, spec);
+	if (!auto) return null;
+	if (p !== HUMAN || window.__autoHuman) return auto;
+	return await humanAsk({k: "pay", spec: spec, auto: auto, p: p, title: title || "支付コスト"});
+}
+function commitPay(p, sel){
+	(sel || []).forEach(function(u){ C[u].sleep = true; });
+	if (sel && sel.length) log("支付 " + sel.length + " 張リソース", p);
+}
+function pay(p, spec){
+	var sel = findPayment(p, spec);
+	if (!sel) return false;
+	sel.forEach(function(u){ C[u].sleep = true; });
+	if (sel.length) log("支付 " + sel.length + " 張リソース", p);
+	return true;
+}
+function costTxt(spec){ if (!spec || !spec.n) return "0"; return (spec.cols && spec.cols.length ? spec.cols.join("") : "無") + spec.n; }
+
+/* ---------- 抽牌 ---------- */
+async function drawCards(p, n){
+	var got = 0;
+	for (var i = 0; i < n; i++) {
+		if (!S.P[p].deck.length) await ruleEffects();
+		if (S.winner != null || !S.P[p].deck.length) break;
+		var u = S.P[p].deck[S.P[p].deck.length - 1];
+		moveTo(u, "hand"); got++;
+	}
+	if (got) log(PN[p] + " 抽了 " + got + " 張", p);
+	return got;
+}
+function topOf(p){ var d = S.P[p].deck; return d.length ? d[d.length - 1] : null; }
+
+/* ---------- カードのプレイ（806） ---------- */
+function canPlayFree(p, u){
+	var k = R(u).kind;
+	if (isZexKind(k)) return playSquares(p, u).length > 0;
+	if (isAscKind(k)) { var z = S.sq[psOf(p)].z; return z == null; }
+	return k === "イベント";
+}
+function canPlayFromHand(p, u){
+	var k = R(u).kind;
+	if (S.inBattle) return k === "イベント" && canPay(p, playCostSpec(p, u));
+	if (S.phase !== "MAIN" || S.tp !== p) return false;
+	if (!canPay(p, playCostSpec(p, u))) return false;
+	if (isZexKind(k)) return playSquares(p, u).length > 0;
+	if (isAscKind(k)) return S.sq[psOf(p)].z == null;
+	return k === "イベント";
+}
+// from: hand / ign / life / dyna
+async function playCard(p, u, from){
+	var k = R(u).kind, free = from === "ign" || from === "life";
+	var P = S.P[p];
+	if (isZexKind(k)) {
+		var sqs = playSquares(p, u);
+		if (!sqs.length) { log("沒有可以登場的格子", p); return false; }
+		var i = await choose(p, {k: "sq", squares: sqs, text: cname(u).replace(/<[^>]+>/g, "") + "：選擇要登場的格子", card: u, ai: function(){ return aiPlaySquare(p, u, sqs); }});
+		if (i == null) return false;
+		if (!free) { var ps = await choosePayment(p, playCostSpec(p, u, from), R(u).name + " 的コスト"); if (!ps) return false; commitPay(p, ps); }
+		if (from === "dyna") P.extraTurn = S.turn;
+		log(PN[p] + " 打出 " + cname(u) + (free ? "（免費）" : ""), p);
+		enterSquare(u, i, from === "hand" || from === "dyna" ? "play" : from);
+		return true;
+	}
+	if (isAscKind(k)) {
+		if (S.sq[psOf(p)].z != null) { log("自己的プレイヤースクエア已有ゼクス或アセンション", p); return false; }
+		if (!free) { var ps2 = await choosePayment(p, playCostSpec(p, u, from), R(u).name + " 的コスト"); if (!ps2) return false; commitPay(p, ps2); }
+		if (from === "dyna") { P.extraTurn = S.turn; P.anexUsed = true; }
+		log(PN[p] + " 打出 " + cname(u), p);
+		enterSquare(u, psOf(p), from === "hand" || from === "dyna" ? "play" : from);
+		return true;
+	}
+	if (k === "イベント" || k === "イベント エクストラ") {
+		if (!free) {
+			if (k === "イベント エクストラ" && S.altPay) { var ok = await S.altPay(); S.altPay = null; if (!ok) return false; }
+			else { var ps3 = await choosePayment(p, playCostSpec(p, u, from), R(u).name + " 的コスト"); if (!ps3) return false; commitPay(p, ps3); }
+		}
+		if (from === "dyna") P.extraTurn = S.turn;
+		log(PN[p] + " 打出イベント " + cname(u), p);
+		detach(u); C[u].zone = "temp";
+		var fx = FX[C[u].id];
+		if (fx && fx.event) await fx.event(u, p, {fromHand: from === "hand"});
+		if (k === "イベント エクストラ") moveTo(u, "dyna"); else moveTo(u, "trash");
+		return true;
+	}
+	return false;
+}
+
+/* ---------- イグニッション（1011） ---------- */
+async function igniteOnce(p){
+	await ruleEffects();
+	var u = topOf(p);
+	if (u == null) return false;
+	log(PN[p] + " イグニッション：翻開 " + cname(u), p);
+	S.reveal = u; render();
+	var played = false;
+	if (hasIGIcon(u) && canPlayFree(p, u)) {
+		var yes = await choose(p, {k: "yn", text: R(u).name + " 有イグニッションアイコン。要免費打出嗎？", card: u, ai: aiWantPlay(p, u)});
+		if (yes) { detach(u); C[u].zone = "temp"; played = await playCard(p, u, "ign"); if (!played && C[u].zone === "temp") moveTo(u, "trash"); }
+	}
+	if (!played && C[u].zone === "deck") { moveTo(u, "trash"); log("→ 送進墓地", p); }
+	S.reveal = null;
+	return played;
+}
+
+/* ---------- 起動能力 ---------- */
+function actsOf(u){
+	var c = C[u], out = [];
+	var add = function(id, src){ var fx = FX[id]; if (fx && fx.acts) fx.acts.forEach(function(a, i){ out.push({u: u, src: src, a: a, key: id + "#" + i}); }); };
+	add(c.id, u);
+	if (c.shift != null) add(C[c.shift].id, c.shift);
+	if (c.pex != null) add(C[c.pex].id, c.pex);
+	return out;
+}
+function zoneOK(u, a){
+	var z = C[u].zone;
+	if (a.zone === "sq") return z === "sq";
+	if (a.zone === "hand") return z === "hand";
+	if (a.zone === "charge") return z === "charge";
+	if (a.zone === "dynaDown") return z === "dyna" && !S.P[C[u].owner].dynaUp[u];
+	if (a.zone === "dynaUp") return z === "dyna" && S.P[C[u].owner].dynaUp[u];
+	if (a.zone === "pl") return z === "pl";
+	return false;
+}
+function actCost(p, it){
+	var a = it.a, spec = a.cost ? a.cost(it.u, p) : null;
+	if (spec === undefined) spec = null;
+	spec = spec ? {cols: (spec.cols || []).slice(), n: spec.n} : {cols: [], n: 0};
+	// ヴィヴァーチェ：各ターンに相手が初めて≪起≫能力をプレイする際、無1 追加
+	var q = opp(p);
+	if (S.P[p].firstAbilTurn !== S.turn && sqZexes(q).some(function(z){ return C[z].id === "E46-053"; }) && resDragonCount(q) >= 3) spec.n += 1;
+	return spec;
+}
+function actUsable(p, it){
+	var a = it.a, u = it.u, c = C[u];
+	if (S.winner != null) return false;
+	if (c.ctrl !== p && c.owner !== p) return false;
+	if (!zoneOK(u, a)) return false;
+	if (a.turn === "own" && S.tp !== p) return false;
+	if (a.turn === "opp" && S.tp === p) return false;
+	// 優先權：自己的メインフェイズ或バトルのイベントステップ
+	var mainOK = S.phase === "MAIN" && S.tp === p && !S.inBattle;
+	if (!(mainOK || S.inBattle)) return false;
+	if (a.P && !pOK(p, a.P)) return false;
+	if (a.limit === "turn" && c.used && c.used[it.key] === S.turn) return false;
+	if (a.can && !a.can(u, p)) return false;
+	if (!canPay(p, actCost(p, it))) return false;
+	return true;
+}
+function allActs(p){
+	var list = [], P = S.P[p];
+	var cards = sqZexes(p).concat(P.hand, P.charge, P.dyna);
+	if (P.pex != null && P.pexUp && C[P.pex].zone === "pl") cards.push(P.pex);
+	cards.forEach(function(u){ actsOf(u).forEach(function(it){ if (actUsable(p, it)) list.push(it); }); });
+	return list;
+}
+async function useAct(p, it){
+	var a = it.a, u = it.u;
+	if (!actUsable(p, it)) { log("現在無法使用這個能力", p); return false; }
+	var spec = actCost(p, it);
+	var ps = await choosePayment(p, spec, R(it.src).name + " 的能力コスト");   // 先選リソース（可取消）
+	if (!ps) return false;
+	if (a.pre) { var okp = await a.pre(u, p); if (!okp) return false; }   // 追加コスト（可取消）
+	commitPay(p, ps);
+	S.P[p].firstAbilTurn = S.turn;
+	if (!C[u].used) C[u].used = {};
+	C[u].used[it.key] = S.turn;
+	log(PN[p] + " 起動 " + cname(it.src) + "：" + esc(a.label), p);
+	await a.run(u, p, it);
+	return true;
+}
+
+/* ---------- バトル（600） ---------- */
+function attackTargets(u){
+	var c = C[u], p = c.ctrl, out = [];
+	if (c.zone !== "sq" || !isZex(u) || c.sleep || c.noAtk === S.turn) return out;
+	adj(c.sq).forEach(function(j){
+		var z = S.sq[j].z;
+		if (z != null && C[z].ctrl !== p && (isZex(z) || isAsc(z))) out.push({sq: j, u: z});
+		else if (z == null && j === psOf(opp(p))) out.push({sq: j, player: opp(p)});
+	});
+	return out;
+}
+async function doBattle(p, a, tg){
+	S.inBattle = true;
+	C[a].sleep = true;
+	log(PN[p] + " 宣告攻擊：" + cname(a) + " → " + (tg.player != null ? PN[tg.player] + " 本體" : cname(tg.u)), p);
+	var fx = FX[C[a].id];
+	if (fx && fx.onAttack) pushTrig(p, a, "attack", fx.onAttack, R(a).name + "（攻擊時）");
+	await resolveTriggers();
+	if (S.winner != null) { S.inBattle = false; return; }
+	// バトルイベントステップ（603）
+	var cur = p, passes = 0;
+	while (passes < 2 && S.winner == null) {
+		var acted = await eventPriority(cur);
+		await resolveTriggers();
+		if (acted) passes = 0; else passes++;
+		cur = opp(cur);
+	}
+	// バトルダメージステップ（604）
+	if (S.winner == null && C[a].zone === "sq") {
+		if (tg.player != null) {
+			log(cname(a) + " 對 " + PN[tg.player] + " 造成 1 點傷害", p);
+			await damagePlayer(tg.player, 1, true);
+		} else if (C[tg.u].zone === "sq") {
+			var d = tg.u;
+			if ((C[d].shield || 0) > 0) { C[d].shield--; log(cname(d) + " 的シールド消滅（剩 " + C[d].shield + "）", C[d].ctrl); }
+			else {
+				C[d].dmg += powerOf(a);
+				log(cname(a) + " 對 " + cname(d) + " 造成 " + powerOf(a) + " 傷害", p);
+				await ruleEffects();
+				if (C[d].zone !== "sq" && C[a].zone === "sq") {
+					// 攻撃によって破壊（和修吉のシフト）
+					if (C[a].shift != null && C[C[a].shift].id === "IG14-087") pushTrig(p, a, "kill", FX["IG14-087"].onKill, "和修吉（攻擊破壞）");
+				}
+			}
+		}
+	}
+	await resolveTriggers();
+	S.inBattle = false;
+}
+
+/* ---------- ターン進行（500） ---------- */
+async function runTurn(){
+	S.turn++;
+	S.tp = S.turn % 2 === 1 ? S.first : opp(S.first);
+	var p = S.tp, P = S.P[p];
+	log("━━ 第 " + S.turn + " 回合：" + PN[p] + " ━━", p);
+	// リブートフェイズ
+	S.phase = "REBOOT"; render();
+	sqZexes(p).forEach(function(z){ C[z].sleep = false; });
+	P.res.forEach(function(u){ C[u].sleep = false; });
+	sqZexes(p).filter(function(z){ return isAsc(z); }).forEach(function(z){ log("リブートフェイズ：アセンション破壞", p); destroy(z); });
+	await resolveTriggers(); if (S.winner != null) return;
+	// ドローフェイズ
+	S.phase = "DRAW"; render();
+	if (!(S.turn === 1)) await drawCards(p, 2);
+	else log("先攻第一回合不抽牌", p);
+	await resolveTriggers(); if (S.winner != null) return;
+	// リソースフェイズ
+	S.phase = "RESOURCE"; render();
+	if (p === HUMAN) await humanPhase("RESOURCE");
+	else { await cpuWait(); await aiResource(p); }
+	await resolveTriggers(); if (S.winner != null) return;
+	// イグニッションフェイズ
+	S.phase = "IGNITION"; render();
+	if (p === HUMAN) await humanPhase("IGNITION");
+	else await aiIgnition(p);
+	await resolveTriggers(); if (S.winner != null) return;
+	// メインフェイズ
+	S.phase = "MAIN"; render();
+	if (p === HUMAN) await humanPhase("MAIN");
+	else await aiMain(p);
+	await resolveTriggers(); if (S.winner != null) return;
+	// エンドフェイズ
+	S.phase = "END"; render();
+	await endPhase(p);
+}
+async function igniteFromCharge(p, cu){
+	moveTo(cu, "trash");
+	log(PN[p] + "：チャージ 1 張送進墓地，進行イグニッション", p);
+	await igniteOnce(p);
+	await resolveTriggers();
+}
+async function endPhase(p){
+	var P = S.P[p];
+	// 時限型：ターン終了時
+	[0, 1].forEach(function(q){
+		sqZexes(q).forEach(function(z){
+			if (C[z].retEnd === S.turn) pushTrig(q, z, "timed", async function(u){ if (C[u].zone === "sq") toHand(u); }, "回合結束：回到手牌");
+			if (C[z].resEnd === S.turn) pushTrig(q, z, "timed", async function(u){ if (C[u].zone === "sq") toResSleep(u); }, "回合結束：放進リソース");
+		});
+		// 運命に挑む ヘリカルフォート∀ユイ：先攻プレイヤーの３ターン目のターン終了時
+		if (S.turn === 5) S.P[q].res.forEach(function(u){ if (C[u].id === "IG02-004") pushTrig(q, u, "timed", FX["IG02-004"].endT, "運命に挑む ヘリカルフォート∀ユイ"); });
+	});
+	await resolveTriggers(); if (S.winner != null) return;
+	allSqZexes().forEach(function(z){ C[z].dmg = 0; });
+	if (P.hand.length > 6) {
+		var n = P.hand.length - 6;
+		var sel = await choose(p, {k: "pick", uids: P.hand.slice(), min: n, max: n, text: "手牌超過上限 6 張，選 " + n + " 張丟進墓地", ai: function(us){ return aiDiscard(p, us, n); }});
+		sel.forEach(function(u){ moveTo(u, "trash"); });
+		log("手牌上限：丟掉 " + n + " 張", p);
+	}
+	await resolveTriggers();
+}
+
+/* ---------- 開局（402） ---------- */
+function parseDeck(code){ return code.split(",").filter(function(x){ return x && x !== "deck"; }); }
+async function setupGame(){
+	S = {turn: 0, tp: 0, first: 0, phase: "SETUP", P: [newPlayer(), newPlayer()], sq: [], trigQ: [], winner: null, inBattle: false, dmgTurn: -1};
+	for (var i = 0; i < 9; i++) S.sq.push({z: null, link: null});
+	C = {}; UID = 0;
+	var ids = parseDeck(DECK_CODE);
+	[0, 1].forEach(function(p){
+		var P = S.P[p];
+		ids.forEach(function(id){
+			var u = newCard(id, p), k = CARDS[id].kind;
+			if (k === "プレイヤー") { P.player = u; C[u].zone = "pl"; }
+			else if (k === "プレイヤー エクストラ") { P.pex = u; C[u].zone = "pl"; }
+			else if (k === "ゼクス エクストラ" || k === "シフト" || k === "イベント エクストラ" || k === "アセンション エクストラ") { P.dyna.push(u); C[u].zone = "dyna"; P.dynaUp[u] = false; }
+			else { P.deck.push(u); C[u].zone = "deck"; }
+		});
+		// スタートカード／スタートリソース
+		var sc = P.deck.find(function(u){ return txt(u).indexOf("スタートカード") >= 0; });
+		if (sc) { detach(sc); S.sq[psOf(p)].z = sc; C[sc].zone = "sq"; C[sc].sq = psOf(p); C[sc].faceDown = true; C[sc].how = "start"; C[sc].enterTurn = 0; }
+		var sr = P.deck.find(function(u){ return txt(u).indexOf("スタートリソース") >= 0; });
+		if (sr) { detach(sr); P.res.push(sr); C[sr].zone = "res"; }
+		shuffle(P.deck);
+	});
+	var f = document.querySelector('input[name="first"]:checked').value;
+	S.first = f === "r" ? (Math.random() < .5 ? 0 : 1) : +f;
+	log("先攻：" + PN[S.first]);
+	for (var p = 0; p < 2; p++) await drawCards(p, 4);
+	render();
+	if ($("optMull").checked) {
+		for (var k = 0; k < 2; k++) {
+			var q = k === 0 ? S.first : opp(S.first);
+			var m = await choose(q, {k: "yn", text: "要マリガン嗎？（把 4 張手牌洗回牌庫重抽 4 張）", showHand: true, ai: aiMulligan(q)});
+			if (m) { var P2 = S.P[q]; P2.hand.slice().forEach(function(u){ moveTo(u, "deck"); }); shuffle(P2.deck); await drawCards(q, 4); log(PN[q] + " マリガン", q); }
+		}
+	}
+	[0, 1].forEach(function(p){
+		var P = S.P[p];
+		for (var i = 0; i < 4; i++) moveTo(topOf(p), "life");
+		while (P.res.length < 2) moveTo(topOf(p), "res");
+		var sc = S.sq[psOf(p)].z; if (sc) { C[sc].faceDown = false; log(PN[p] + " 的スタートカード：" + cname(sc), p); }
+		P.pendDmg = 0;
+	});
+	render();
+}
+async function gameLoop(){
+	await setupGame();
+	while (S.winner == null) { await runTurn(); if (S.turn > 200) { endGame(-1); break; } }
+}
+</script>
+<script>
+/* =====================================================================
+   卡片效果
+   ===================================================================== */
+// ---- 共通部品 ----
+function sel(u){ return !hasZekkai(u); }                          // 絶界：效果無法選擇
+function oppNormal(p, f){ return sqZexes(opp(p)).filter(function(z){ return isZex(z) && onNormal(z) && sel(z) && (!f || f(z)); }); }
+function myNormal(p, f){ return sqZexes(p).filter(function(z){ return isZex(z) && onNormal(z) && sel(z) && (!f || f(z)); }); }
+async function pickCards(p, uids, min, max, text, ai){
+	if (!uids.length) return [];
+	return await choose(p, {k: "pick", uids: uids, min: Math.min(min, uids.length), max: max, text: text, ai: ai || function(us){ return us.slice(0, Math.min(max, us.length)); }});
+}
+async function pickOpp(p, list, min, max, text){
+	return await pickCards(p, list, min, max, text, function(us){ return aiTopTargets(us, max, p); });
+}
+async function chooseOpt(p, text, opts, ai){ return await choose(p, {k: "opt", text: text, opts: opts, ai: ai == null ? 0 : ai}); }
+async function chooseYN(p, text, ai){ return await choose(p, {k: "yn", text: text, ai: !!ai}); }
+async function chooseSquare(p, sqs, text, u){ if (!sqs.length) return null; return await choose(p, {k: "sq", squares: sqs, text: text, card: u, ai: function(){ return aiPlaySquare(p, u, sqs); }}); }
+// 指定順番放回牌庫上／下
+async function putOrdered(p, cards, where){
+	if (!cards.length) return;
+	var ord = cards.length > 1 ? await choose(p, {k: "order", uids: cards.slice(), text: "決定放回牌庫" + (where === "top" ? "上方" : "下方") + "的順序（依序點選，第 1 張＝" + (where === "top" ? "最上面" : "最先放到底") + "）", ai: function(us){ return us.slice(); }}) : cards.slice();
+	if (where === "top") { for (var i = ord.length - 1; i >= 0; i--) moveTo(ord[i], "deckTop"); }
+	else ord.forEach(function(u){ moveTo(u, "deckBottom"); });
+}
+function lookTop(p, n){ var d = S.P[p].deck; return d.slice(Math.max(0, d.length - n)).reverse(); }  // [0]＝一番上
+async function effectEnter(p, u, sqs, opt){
+	var i = await chooseSquare(p, sqs, R(u).name + "：選擇登場的格子", u);
+	if (i == null) return false;
+	return enterSquare(u, i, "effect", opt);
+}
+async function bounceOne(p, f, min, text){
+	var t = oppNormal(p, f); if (!t.length) return;
+	var s = await pickOpp(p, t, min, 1, text);
+	s.forEach(function(z){ toHand(z); });
+}
+async function placeLink(p){
+	var sqs = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+	var i = await choose(p, {k: "sq", squares: sqs, text: "選擇要放置「知青§結望 ユイ」リンク的格子", ai: function(){ return aiLinkSquare(p); }});
+	if (i == null) return;
+	var old = linkOf(p);
+	if (old >= 0) { S.sq[old].link = null; log("先前的リンク消滅", p); }
+	S.sq[i].link = {owner: p};
+	log("「知青§結望 ユイ」リンク放在 " + sqName(i, p), p);
+}
+async function linkLook(u, p, data){
+	if (S.P[p].linkLookTurn === S.turn) return;
+	var ok = await chooseYN(p, "知青§結望 ユイ：要看牌庫上方 3 張並重新排列嗎？", true);
+	if (!ok) return;
+	var cards = lookTop(p, 3);
+	S.P[p].linkLookTurn = S.turn;
+	cards.forEach(function(c){ detach(c); C[c].zone = "temp"; });
+	await putOrdered(p, cards, "top");
+	log("リンク：看了牌庫上方 " + cards.length + " 張並放回", p);
+}
+function swapPos(a, b){ var ia = C[a].sq, ib = C[b].sq; S.sq[ia].z = b; S.sq[ib].z = a; C[a].sq = ib; C[b].sq = ia; }
+function inBattleNow(u){ return S.inBattle && S.battleUnits && S.battleUnits.indexOf(u) >= 0; }
+
+var FX = {};
+
+// 奏流フロート
+FX["B07-021"] = {
+	enter: async function(u, p){
+		var c = myNormal(p, function(z){ return !inBattleNow(z); });
+		if (c.length < 2) return;
+		var s = await pickCards(p, c, 0, 2, "奏流フロート：可以選 2 張自己ノーマルスクエアのゼクス互換位置", function(){ return []; });
+		if (s.length === 2) { swapPos(s[0], s[1]); log(cname(s[0]) + " 與 " + cname(s[1]) + " 互換位置", p); }
+	}
+};
+// 螺旋の名乗りヘリカルフォート（スタートカード）：チャージで有効な起動能力
+FX["E11-011"] = {
+	acts: [{label: "破壞自己的青ゼクス：抽 1，再從手牌讓コスト以下的[ギアドラゴン]登場", zone: "charge", turn: "own", limit: "turn", P: "ユイ",
+		cost: function(){ return {cols: ["青"], n: 1}; },
+		can: function(u, p){ return sqZexes(p).some(function(z){ return isZex(z) && hasColor(z, "青"); }); },
+		pre: async function(u, p){
+			var c = sqZexes(p).filter(function(z){ return isZex(z) && hasColor(z, "青"); });
+			var s = await pickCards(p, c, 1, 1, "選擇要破壞的自己的青ゼクス（コスト）");
+			if (!s.length) return false;
+			S.tmpCost = costOf(s[0]); destroy(s[0]); return true;
+		},
+		run: async function(u, p){
+			await drawCards(p, 1);
+			var lim = S.tmpCost || 0;
+			var h = S.P[p].hand.filter(function(x){ return isGear(x) && isZexKind(R(x).kind) && baseCost(x) <= lim; });
+			var sqs = emptySquares(p, diagSquares(p, "E11"));
+			if (!h.length || !sqs.length) return;
+			var s = await pickCards(p, h, 0, 1, "選擇手牌中コスト " + lim + " 以下的[ギアドラゴン]登場", function(us){ return [aiBestOwn(us)]; });
+			if (s.length) await effectEnter(p, s[0], sqs);
+		},
+		ai: function(){ return 0; }}]
+};
+// こころ新たに ヘリカルフォート
+FX["IG02-003"] = {
+	enter: async function(u, p, d){
+		if (!pOK(p, "ユイ")) return;
+		var played = ["play", "ign", "life"].indexOf(C[u].how) >= 0;
+		var t = oppNormal(p, function(z){ return costOf(z) <= 4; });
+		var k = await chooseOpt(p, "こころ新たに ヘリカルフォート：選擇效果", ["相手のコスト4以下のゼクス 1 張回手牌", "看牌庫上方 3 張，選 1 張加入手牌（需打出登場）"], t.length ? 0 : 1);
+		if (k === 0) await bounceOne(p, function(z){ return costOf(z) <= 4; }, 0, "選擇要回到手牌的相手ゼクス（コスト4以下）");
+		else if (played) {
+			var cards = lookTop(p, 3); if (!cards.length) return;
+			cards.forEach(function(c){ detach(c); C[c].zone = "temp"; });
+			var s = await pickCards(p, cards, 1, 1, "選 1 張加入手牌", function(us){ return [aiBestOwn(us)]; });
+			s.forEach(function(c){ moveTo(c, "hand"); });
+			log("加入手牌 1 張", p);
+			await putOrdered(p, cards.filter(function(c){ return s.indexOf(c) < 0; }), "bottom");
+		}
+	}
+};
+// 爆凛の君臨者 ヘルソーン
+FX["B49-055"] = {
+	enter: async function(u, p){
+		var cards = lookTop(p, 2); if (!cards.length) return;
+		log("公開牌庫上方：" + cards.map(cname).join("、"), p);
+		cards.forEach(function(c){ detach(c); C[c].zone = "temp"; });
+		var z = cards.filter(function(c){ return isZexKind(R(c).kind); });
+		var s = await pickCards(p, z, 0, 1, "選 1 張ゼクス加入手牌", function(us){ return [aiBestOwn(us)]; });
+		s.forEach(function(c){ moveTo(c, "hand"); log(cname(c) + " 加入手牌", p); });
+		await putOrdered(p, cards.filter(function(c){ return s.indexOf(c) < 0; }), "bottom");
+	},
+	onAttack: async function(u, p){
+		if (powerOf(u) < 10000) return;
+		var sl = S.P[p].res.filter(function(x){ return C[x].sleep; });
+		if (!sl.length) return;
+		C[sl[0]].sleep = false; log("ヘルソーン：リブート 1 張リソース", p);
+	}
+};
+// ロックパレード エンジュ＆ニャルラト
+FX["E49-028"] = {
+	enter: async function(u, p){
+		var P = S.P[p];
+		if (!P.hand.length || !P.trash.some(function(x){ return isZexKind(R(x).kind); })) return;
+		var ok = await chooseYN(p, "エンジュ＆ニャルラト：要捨 1 張手牌，從墓地拿回 1 張ゼクス嗎？", true);
+		if (!ok) return;
+		var d = await pickCards(p, P.hand.slice(), 1, 1, "選 1 張手牌丟進墓地", function(us){ return aiDiscard(p, us, 1); });
+		if (!d.length) return;
+		trashCard(d[0]);
+		var t = P.trash.filter(function(x){ return isZexKind(R(x).kind) && x !== d[0]; });
+		var s = await pickCards(p, t, 1, 1, "選 1 張墓地的ゼクス回到手牌", function(us){ return [aiBestOwn(us)]; });
+		s.forEach(function(x){ moveTo(x, "hand"); log(cname(x) + " 從墓地回到手牌", p); });
+	},
+	watch: [{label: "相手的ゼクス被能力登場", cond: function(w, u, how){ var q = C[w].ctrl; return C[u].ctrl !== q && S.tp !== q && (how === "effect" || how === "unison"); },
+		run: async function(w, q, d){
+			if (C[w].zone !== "sq" || C[d.u].zone !== "sq") return;
+			var ok = await chooseYN(q, "エンジュ＆ニャルラト：要把這張放到牌庫底，讓 " + R(d.u).name + " 以スリープ放進リソース嗎？", costOf(d.u) >= 5);
+			if (!ok) return;
+			toDeckBottom(w); log(cname(w) + " 放到牌庫底", q);
+			toResSleep(d.u);
+		}}]
+};
+// 知青§開化 ヘリカルフォート
+FX["E43-039"] = {
+	acts: [
+		{label: "抽 1 張，或與自己ノーマルスクエアのゼクス互換位置", zone: "sq", turn: "own", limit: "turn", P: "ユイ", cost: function(){ return null; },
+			run: async function(u, p){
+				var o = myNormal(p, function(z){ return z !== u; });
+				var k = await chooseOpt(p, "知青§開化：選擇效果", ["抽 1 張（可不抽）", "與自己的ゼクス互換位置"], 0);
+				if (k === 0) { if (await chooseYN(p, "要抽 1 張嗎？", true)) await drawCards(p, 1); }
+				else if (o.length) { var s = await pickCards(p, o, 1, 1, "選擇要互換位置的ゼクス"); if (s.length) { swapPos(u, s[0]); log(cname(u) + " 與 " + cname(s[0]) + " 互換位置", p); } }
+			}, ai: function(u, p){ return 30; }},
+		{label: "放到牌庫底：有結望リンク時讓デュナミスの「知青§継承 ユイ」登場", zone: "hand", turn: "own", cost: function(){ return {cols: ["青", "緑"], n: 1}; },
+			can: function(u, p){ return linkOf(p) >= 0 && S.P[p].dyna.some(function(x){ return C[x].id === "E43-061"; }) && emptySquares(p, "normal").length > 0; },
+			pre: async function(u, p){ toDeckBottom(u); log(cname(u) + " 放到牌庫底（コスト）", p); return true; },
+			run: async function(u, p){
+				if (linkOf(p) < 0) return;
+				var t = S.P[p].dyna.filter(function(x){ return C[x].id === "E43-061"; });
+				if (!t.length) return;
+				await effectEnter(p, t[0], emptySquares(p, "normal"));
+			}, ai: function(u, p){ return 70; }}
+	]
+};
+// 知青§結魂 ヘリカルフォート
+FX["E40-034"] = {
+	acts: [{label: "レイド：這回合有人受到傷害時，以スリープ登場", zone: "hand", cost: function(){ return null; },
+		can: function(u, p){ return S.dmgTurn === S.turn && S.P[p].raidTurn !== S.turn && emptySquares(p, "normal").length > 0; },
+		run: async function(u, p){ S.P[p].raidTurn = S.turn; await effectEnter(p, u, emptySquares(p, "normal"), {sleep: true}); },
+		ai: function(u, p){ return S.tp === p ? 40 : 0; }}],
+	enter: async function(u, p){
+		if (!pOK(p, "ユイ")) return;
+		var canIg = S.tp === p && linkOf(p) >= 0;
+		var k = await chooseOpt(p, "知青§結魂：選擇效果", ["放置「知青§結望 ユイ」リンク", "有リンク時イグニッション 1 次" + (canIg ? "" : "（目前條件不成立）")], canIg ? 1 : 0);
+		if (k === 0) await placeLink(p);
+		else if (S.tp === p && linkOf(p) >= 0) await igniteOnce(p);
+	}
+};
+// エレガントタイム ヘリカルフォート
+FX["E40-018"] = {
+	enter: async function(u, p){
+		if (!pOK(p, "ユイ")) return;
+		var P = S.P[p];
+		var k = await chooseOpt(p, "エレガントタイム：選擇效果", ["手牌 1 張以スリープ放進リソース（[ギアドラゴン]時可抽 1）", "墓地的ゼクス最多 2 張洗回牌庫"], P.hand.length ? 0 : 1);
+		if (k === 0) {
+			if (!P.hand.length) return;
+			var s = await pickCards(p, P.hand.slice(), 1, 1, "選 1 張手牌放進リソース", function(us){ return aiResPick(p, us); });
+			if (!s.length) return;
+			var g = isGear(s[0]); toResSleep(s[0]);
+			if (g && await chooseYN(p, "放進的是[ギアドラゴン]，要抽 1 張嗎？", true)) await drawCards(p, 1);
+		} else {
+			var t = P.trash.filter(function(x){ return isZexKind(R(x).kind); });
+			var s2 = await pickCards(p, t, 0, 2, "選最多 2 張墓地的ゼクス放回牌庫");
+			if (s2.length) { s2.forEach(function(x){ moveTo(x, "deck"); }); shuffle(P.deck); log(s2.length + " 張ゼクス洗回牌庫", p); }
+		}
+	}
+};
+// 螺旋竜ヘリカルフォート
+FX["B06-032"] = {
+	acts: [{label: "抽 1 張；自己回合時イグニッション 1 次", zone: "sq", limit: "turn", P: "ユイ",
+		cost: function(u, p){ return S.P[p].hand.length >= 4 ? null : {cols: ["青"], n: 1}; },
+		run: async function(u, p){ await drawCards(p, 1); if (S.tp === p) await igniteOnce(p); },
+		ai: function(u, p){ return S.tp === p ? 60 : 0; }}]
+};
+// 運命に挑む ヘリカルフォート∀ユイ（スタートリソース）
+FX["IG02-004"] = {
+	endT: async function(u, p){
+		var P = S.P[p];
+		if (C[u].zone !== "res" || P.pex == null || P.pexUp || P.unisonZ != null) return;
+		P.pexUp = true; C[P.pex].zone = "pl";
+		log("運命に挑む ヘリカルフォート∀ユイ：" + cname(P.pex) + " 表向き重疊在プレイヤー上", p);
+		pushTrig(p, P.pex, "placedOnPlayer", FX["IG02-053"].onPlayer, "ユイ∀（プレイヤーの上に置かれた）");
+	}
+};
+// レゾネーター ヘリカルフォート
+FX["IG02-022"] = {
+	acts: [
+		{label: "（有ユニゾン時）把自己的[ギアドラゴン]放到牌庫底，抽 1 並讓這張登場", zone: "hand", turn: "own", P: "ユイ", cost: function(){ return {cols: ["青"], n: 1}; },
+			can: function(u, p){ return S.P[p].unisonZ != null && emptySquares(p, "normal").length > 0 && sqZexes(p).some(function(z){ return isGear(z) && !sameName(z, u) && z !== S.P[p].unisonZ; }); },
+			pre: async function(u, p){
+				var c = sqZexes(p).filter(function(z){ return isGear(z) && !sameName(z, u) && z !== S.P[p].unisonZ; });
+				var s = await pickCards(p, c, 1, 1, "選擇要放到牌庫底的自己[ギアドラゴン]（コスト）", function(us){ return [aiWorstOwn(us)]; });
+				if (!s.length) return false; toDeckBottom(s[0]); log(cname(s[0]) + " 放到牌庫底（コスト）", p); return true;
+			},
+			run: async function(u, p){ if (await chooseYN(p, "要抽 1 張嗎？", true)) await drawCards(p, 1); if (C[u].zone === "hand") await effectEnter(p, u, emptySquares(p, "normal")); },
+			ai: function(){ return 35; }},
+		{label: "手牌 1 張放到牌庫底：相手ノーマルスクエアのゼクス 1 張回手牌，並イグニッション 1 次", zone: "sq", turn: "own", limit: "turn", P: "ユイ", cost: function(){ return null; },
+			can: function(u, p){ return S.P[p].hand.length > 0; },
+			pre: async function(u, p){
+				var s = await pickCards(p, S.P[p].hand.slice(), 1, 1, "選 1 張手牌放到牌庫底（コスト）", function(us){ return aiDiscard(p, us, 1); });
+				if (!s.length) return false; toDeckBottom(s[0]); return true;
+			},
+			run: async function(u, p){ await bounceOne(p, null, 0, "選擇要回到手牌的相手ゼクス"); await igniteOnce(p); },
+			ai: function(u, p){ return oppNormal(p).length ? 65 : 25; }}
+	]
+};
+// ウィズダムギフト ヘリカルフォート
+FX["IG12-063"] = {
+	acts: [{label: "丟 1 張[ギアドラゴン]：ノーマルスクエアのコスト8以下ゼクス 1 張放到牌庫頂，相手公開手牌", zone: "sq", limit: "turn", P: "ユイ", cost: function(){ return null; },
+		can: function(u, p){ return S.P[p].hand.some(function(x){ return isGear(x); }) && allSqZexes().some(function(z){ return isZex(z) && onNormal(z) && sel(z) && !sameName(z, u) && costOf(z) <= 8; }); },
+		pre: async function(u, p){
+			var s = await pickCards(p, S.P[p].hand.filter(function(x){ return isGear(x); }), 1, 1, "選 1 張手牌的[ギアドラゴン]丟進墓地（コスト）", function(us){ return aiDiscard(p, us, 1); });
+			if (!s.length) return false; trashCard(s[0]); return true;
+		},
+		run: async function(u, p){
+			var t = allSqZexes().filter(function(z){ return isZex(z) && onNormal(z) && sel(z) && !sameName(z, u) && costOf(z) <= 8; });
+			var s = await pickCards(p, t, 1, 1, "選擇要放到牌庫頂的ゼクス（コスト8以下）", function(us){ var o = us.filter(function(z){ return C[z].ctrl !== p; }); return aiTopTargets(o.length ? o : us, 1, p); });
+			s.forEach(function(z){ toDeckTop(z); });
+			log(PN[opp(p)] + " 公開手牌：" + (S.P[opp(p)].hand.map(cname).join("、") || "（無）"), opp(p));
+		},
+		ai: function(u, p){ return oppNormal(p, function(z){ return costOf(z) <= 8 && !sameName(z, u); }).length ? 75 : 0; }}]
+};
+// 運命に抗う者∀ヘリカルフォート
+FX["IG02-038"] = {
+	enter: async function(u, p){
+		var t = oppNormal(p); if (!t.length) return;
+		var s = await pickOpp(p, t, 0, 2, "選最多 2 張相手ノーマルスクエアのゼクス洗回牌庫");
+		if (s.length) { var owners = {}; s.forEach(function(z){ owners[C[z].owner] = 1; log(cname(z) + " 回到牌庫" + (isExtra(z) ? "（エクストラ→デュナミス表向き）" : ""), C[z].ctrl); moveTo(z, "deck"); }); Object.keys(owners).forEach(function(q){ shuffle(S.P[q].deck); }); }
+	},
+	acts: [{label: "公開牌庫上方 7 張，最多 2 張「ヘリカルフォート」ゼクス登場", zone: "sq", turn: "own", limit: "turn", cost: function(){ return null; },
+		can: function(u, p){ return emptySquares(p, "normal").length > 0; },
+		run: async function(u, p){
+			var cards = lookTop(p, 7); if (!cards.length) return;
+			log("公開牌庫上方 " + cards.length + " 張", p);
+			cards.forEach(function(c){ detach(c); C[c].zone = "temp"; });
+			var cand = cards.filter(function(c){ return isZexKind(R(c).kind) && R(c).name.indexOf("ヘリカルフォート") >= 0; });
+			var s = await pickCards(p, cand, 0, Math.min(2, emptySquares(p, "normal").length), "選最多 2 張「ヘリカルフォート」ゼクス登場", function(us){ return aiTopOwn(us, Math.min(2, emptySquares(p, "normal").length)); });
+			for (var i = 0; i < s.length; i++) { var sq = emptySquares(p, "normal"); if (sq.length) await effectEnter(p, s[i], sq); else moveTo(s[i], "deckTop"); }
+			await putOrdered(p, cards.filter(function(c){ return C[c].zone === "temp"; }), "top");
+		},
+		ai: function(){ return 80; }}]
+};
+// 穿つ典旋 ヘリカルフォート
+FX["E46-040"] = {
+	enter: async function(u, p){
+		if (!pOK(p, "ユイ")) return;
+		var P = S.P[p];
+		await drawCards(p, 2);
+		var n = Math.min(2, P.hand.length);
+		var s = await pickCards(p, P.hand.slice(), n, n, "選 " + n + " 張手牌放到牌庫底", function(us){ return aiDiscard(p, us, n); });
+		s.forEach(function(x){ detach(x); C[x].zone = "temp"; });
+		await putOrdered(p, s, "bottom");
+		var t = oppNormal(p);
+		var k = await chooseOpt(p, "穿つ典旋：選擇效果", ["相手ノーマルスクエアのゼクス 1 張放到牌庫頂", "牌庫頂 1 張以スリープ放進リソース"], t.length ? 0 : 1);
+		if (k === 0) { if (t.length) { var x = await pickOpp(p, t, 0, 1, "選擇要放到牌庫頂的相手ゼクス"); x.forEach(function(z){ toDeckTop(z); }); } }
+		else if (P.deck.length && await chooseYN(p, "要把牌庫頂放進リソース嗎？", true)) { var tp = topOf(p); moveTo(tp, "resSleep"); log("牌庫頂以スリープ放進リソース", p); }
+	},
+	watch: [{label: "相手コスト6以上的ゼクス登場", cond: function(w, u){ var q = C[w].ctrl; return pOK(q, "ユイ") && C[u].ctrl !== q && isZex(u) && costOf(u) >= 6 && !(C[w].used && C[w].used.watchE46 === S.turn); },
+		run: async function(w, q, d){
+			if (C[w].zone !== "sq" || C[d.u].zone !== "sq") return;
+			if (C[w].used && C[w].used.watchE46 === S.turn) return;
+			var ok = await chooseYN(q, "穿つ典旋：要把 " + R(d.u).name + " 以スリープ放進リソース嗎？", true);
+			if (!C[w].used) C[w].used = {}; C[w].used.watchE46 = S.turn;
+			if (ok) toResSleep(d.u);
+		}}]
+};
+// 世界を絆ぐ約束 Type.XIII
+FX["B45-044"] = {
+	event: async function(u, p, d){
+		if (d.fromHand) await bounceOne(p, function(z){ return powerOf(z) <= 9000; }, 0, "選擇要回到手牌的相手ゼクス（パワー9000以下）");
+		var rc = S.P[p].res.length;
+		var t = S.P[p].dyna.filter(function(x){ return hasColor(x, "青") && hasRace(x, "パニッシャー") && baseCost(x) <= rc && isZexKind(R(x).kind); });
+		var sqs = emptySquares(p, diagSquares(p, "B45"));
+		if (!t.length || !sqs.length) return;
+		var s = await pickCards(p, t, 0, 1, "選擇デュナミス的青[パニッシャー]（コスト " + rc + " 以下）登場", function(us){ return [aiBestOwn(us)]; });
+		if (s.length) await effectEnter(p, s[0], sqs);
+	}
+};
+// アセンション：ゼクステンド・ドライブ！
+function zdAct(col){
+	return {label: "ゼクステンド・ドライブ！（整場 1 次）：免費登場在自己的プレイヤースクエア，得到シールド 2", zone: "hand", cost: function(){ return null; },
+		can: function(u, p){ return !S.P[p].zdUsed && resHasColor(p, col) && S.sq[psOf(p)].z == null; },
+		run: async function(u, p){ S.P[p].zdUsed = true; enterSquare(u, psOf(p), "effect", {shield: 2}); },
+		ai: function(u, p){ return 0; }};
+}
+FX["E50-078"] = {
+	acts: [zdAct("青")],
+	enter: async function(u, p){
+		var a = oppNormal(p, function(z){ return costOf(z) <= 8; }), b = oppNormal(p, function(z){ return costOf(z) <= 3; });
+		var k = await chooseOpt(p, "オーレリア・ブルー：選擇效果", ["相手コスト8以下的ゼクス 1 張回手牌", "相手コスト3以下的ゼクス最多 2 張回手牌"], b.length >= 2 ? 1 : 0);
+		if (k === 0) await bounceOne(p, function(z){ return costOf(z) <= 8; }, 1, "選擇要回到手牌的相手ゼクス（コスト8以下）");
+		else { var s = await pickOpp(p, b, 0, 2, "選最多 2 張相手コスト3以下的ゼクス回手牌"); s.forEach(function(z){ toHand(z); }); }
+	}
+};
+FX["E50-087"] = {
+	acts: [zdAct("緑")],
+	enter: async function(u, p){
+		var a = oppNormal(p, function(z){ return powerOf(z) <= 11000; }), b = oppNormal(p, function(z){ return powerOf(z) <= 5000; });
+		var k = await chooseOpt(p, "ヴェルジュ：選擇效果", ["破壞相手パワー11000以下的ゼクス 1 張", "破壞相手パワー5000以下的ゼクス最多 2 張"], b.length >= 2 ? 1 : 0);
+		if (k === 0) { var s = await pickOpp(p, a, 1, 1, "選擇要破壞的相手ゼクス（パワー11000以下）"); s.forEach(function(z){ destroy(z); }); }
+		else { var s2 = await pickOpp(p, b, 0, 2, "選最多 2 張要破壞的相手ゼクス（パワー5000以下）"); s2.forEach(function(z){ destroy(z); }); }
+	}
+};
+// 各務原あづみ Exceed boost＜R＞
+FX["B43-068"] = {
+	enter: async function(u, p){
+		var t = topOf(p);
+		if (t != null) {
+			var keep = await choose(p, {k: "opt", text: "牌庫頂是 " + R(t).name + "：要放回牌庫頂還是送進墓地？", opts: ["放回牌庫頂", "送進墓地"], card: t, ai: hasIGIcon(t) ? 0 : 1});
+			if (keep === 1) { trashCard(t); log("牌庫頂 1 張送進墓地", p); } else log("牌庫頂放回原位", p);
+		}
+		if (await chooseYN(p, "要抽 1 張嗎？", true)) await drawCards(p, 1);
+	},
+	leave: async function(u, p){
+		var a = oppNormal(p, function(z){ return costOf(z) <= 7; });
+		var k = await chooseOpt(p, "各務原あづみ Exceed boost（離場）：選擇效果", ["相手コスト7以下的ゼクス 1 張回手牌", "墓地的ゼクス 1 張回手牌"], a.length ? 0 : 1);
+		if (k === 0) await bounceOne(p, function(z){ return costOf(z) <= 7; }, 1, "選擇要回到手牌的相手ゼクス（コスト7以下）");
+		else { var t = S.P[p].trash.filter(function(x){ return isZexKind(R(x).kind); }); var s = await pickCards(p, t, 1, 1, "選擇墓地的ゼクス回手牌", function(us){ return [aiBestOwn(us)]; }); s.forEach(function(x){ moveTo(x, "hand"); log(cname(x) + " 回到手牌", p); }); }
+	}
+};
+// 真炎竜醒 アストヴェリア
+FX["IG02-098"] = {
+	acts: [{label: "破天降臨：把自己 2 張リブートの[ドラゴン]ゼクス送進墓地，リソース6張以上時登場", zone: "dynaDown", turn: "own", cost: function(){ return null; },
+		can: function(u, p){ return S.P[p].hatenTurn !== S.turn && S.P[p].res.length >= 6 && sqZexes(p).filter(function(z){ return isZex(z) && !C[z].sleep && isDragon(z); }).length >= 2; },
+		pre: async function(u, p){
+			var c = sqZexes(p).filter(function(z){ return isZex(z) && !C[z].sleep && isDragon(z); });
+			var s = await pickCards(p, c, 2, 2, "選 2 張自己リブートの[ドラゴン]ゼクス送進墓地（コスト）", function(us){ return aiWorstN(us, 2); });
+			if (s.length < 2) return false; s.forEach(function(z){ trashCard(z); }); S.P[p].hatenTurn = S.turn; return true;
+		},
+		run: async function(u, p){ if (S.P[p].res.length >= 6 && emptySquares(p, "normal").length) await effectEnter(p, u, emptySquares(p, "normal")); },
+		ai: function(){ return 0; }}],
+	enter: async function(u, p){
+		if (!pOK(p, "巫女")) return;
+		var h = S.P[p].hand.filter(function(x){ return isZexKind(R(x).kind) && baseCost(x) <= 3; });
+		var sqs = emptySquares(p, "normal");
+		if (!h.length || !sqs.length) return;
+		var s = await pickCards(p, h, 0, 1, "アストヴェリア：選手牌中コスト3以下的ゼクス登場（回合結束回手牌）", function(us){ return [aiBestOwn(us)]; });
+		if (s.length && await effectEnter(p, s[0], sqs)) C[s[0]].retEnd = S.turn;
+	}
+};
+// ≪ロゴパトエトス≫
+FX["E37-055"] = {
+	dynaCan: function(u, p){ return S.P[opp(p)].res.length >= 4; },
+	enter: async function(u, p){
+		var t = S.P[p].trash.slice(); if (!t.length) return;
+		var s = await pickCards(p, t, 0, 1, "選墓地 1 張放進チャージ", function(us){ return [us[0]]; });
+		s.forEach(function(x){ moveTo(x, "charge"); log("墓地 1 張放進チャージ", p); });
+	},
+	acts: [{label: "チャージ 2 張送墓地：相手コスト7以下的ゼクス 1 張放到牌庫頂", zone: "sq", turn: "own", limit: "turn", cost: function(){ return null; },
+		can: function(u, p){ return S.P[p].charge.length >= 2; },
+		pre: async function(u, p){ var s = await pickCards(p, S.P[p].charge.slice(), 2, 2, "選 2 張チャージ送進墓地（コスト）", function(us){ return aiPickCharge(us, 2); }); if (s.length < 2) return false; s.forEach(function(x){ trashCard(x); }); return true; },
+		run: async function(u, p){ var t = oppNormal(p, function(z){ return costOf(z) <= 7; }); var s = await pickOpp(p, t, 1, 1, "選擇要放到牌庫頂的相手ゼクス（コスト7以下）"); s.forEach(function(z){ toDeckTop(z); }); },
+		ai: function(u, p){ return oppNormal(p, function(z){ return costOf(z) <= 7; }).length && S.P[p].charge.length >= 3 ? 50 : 0; }}]
+};
+// 超越の神姫 ミステリア
+FX["E34-052"] = {
+	enter: async function(u, p){
+		if (!resHasColor(p, "青") || S.P[p].charge.length < 3) return;
+		var tgt = sqZexes(opp(p)).filter(function(z){ return isZex(z) && costOf(z) <= 7; });
+		var ok = await chooseYN(p, "ミステリア：要把 3 張チャージ送進墓地，讓相手所有コスト7以下的ゼクス回手牌嗎？（目前 " + tgt.length + " 張）", tgt.length >= 2);
+		if (!ok) return;
+		var s = await pickCards(p, S.P[p].charge.slice(), 3, 3, "選 3 張チャージ送進墓地", function(us){ return aiPickCharge(us, 3); });
+		if (s.length < 3) return;
+		s.forEach(function(x){ trashCard(x); });
+		sqZexes(opp(p)).filter(function(z){ return isZex(z) && costOf(z) <= 7; }).forEach(function(z){ toHand(z); });
+	}
+};
+// 各務原あづみ Unite＜R＞
+FX["B42-071"] = {
+	enter: async function(u, p){
+		var cards = lookTop(p, 5); if (!cards.length) return;
+		cards.forEach(function(c){ detach(c); C[c].zone = "temp"; });
+		await putOrdered(p, cards, "top");
+		log("看了牌庫上方 " + cards.length + " 張並重新排列", p);
+	},
+	acts: [{label: "抽 1 張，並イグニッション 1 次", zone: "sq", turn: "own", limit: "turn", cost: function(){ return null; },
+		run: async function(u, p){ await drawCards(p, 1); await igniteOnce(p); }, ai: function(){ return 70; }}]
+};
+// アルティザン“模倣” アルクトゥルス
+async function arcEff(w, q){
+	if (C[w].zone !== "sq") return;
+	if (S.P[q].deck.length && await chooseYN(q, "アルクトゥルス：要把牌庫頂以スリープ放進リソース嗎？", true)) { moveTo(topOf(q), "resSleep"); log("牌庫頂以スリープ放進リソース", q); }
+	var o = opp(q), rb = S.P[o].res.filter(function(x){ return !C[x].sleep; });
+	if (rb.length) { var s = await pickCards(o, rb, 1, 1, "アルクトゥルス：選自己 1 張リブートのリソース變成スリープ", function(us){ return [us[us.length - 1]]; }); s.forEach(function(x){ C[x].sleep = true; }); log(PN[o] + " 的リソース 1 張變成スリープ", o); }
+}
+FX["IG09-096"] = {
+	enter: async function(u, p){ await arcEff(u, p); },
+	watch: [{label: "相手的ゼクス被能力登場", cond: function(w, u, how){ return C[u].ctrl !== C[w].ctrl && (how === "effect" || how === "unison"); }, run: async function(w, q){ await arcEff(w, q); }}],
+	acts: [{label: "（相手回合）チャージ 2 張送墓地：抽 1，手牌數以下コスト的相手ゼクス這回合不能攻擊", zone: "sq", turn: "opp", limit: "turn", cost: function(){ return null; },
+		can: function(u, p){ return S.P[p].charge.length >= 2; },
+		pre: async function(u, p){ var s = await pickCards(p, S.P[p].charge.slice(), 2, 2, "選 2 張チャージ送進墓地（コスト）", function(us){ return aiPickCharge(us, 2); }); if (s.length < 2) return false; s.forEach(function(x){ trashCard(x); }); return true; },
+		run: async function(u, p){
+			if (await chooseYN(p, "要抽 1 張嗎？", true)) await drawCards(p, 1);
+			var h = S.P[p].hand.length, n = 0;
+			sqZexes(opp(p)).forEach(function(z){ if (isZex(z) && costOf(z) <= h) { C[z].noAtk = S.turn; n++; } });
+			log("相手コスト " + h + " 以下的ゼクス " + n + " 張這回合不能攻擊", p);
+		}, ai: function(){ return 0; }}]
+};
+// 知青§継承 ユイ
+FX["E43-061"] = {
+	acts: [
+		{label: "丟 1 張手牌：相手コスト8以下的ゼクス 1 張放到牌庫頂", zone: "sq", turn: "own", limit: "turn", P: "ユイ", cost: function(){ return null; },
+			can: function(u, p){ return S.P[p].hand.length > 0; },
+			pre: async function(u, p){ var s = await pickCards(p, S.P[p].hand.slice(), 1, 1, "選 1 張手牌丟進墓地（コスト）", function(us){ return aiDiscard(p, us, 1); }); if (!s.length) return false; trashCard(s[0]); return true; },
+			run: async function(u, p){ var t = oppNormal(p, function(z){ return costOf(z) <= 8; }); var s = await pickOpp(p, t, 1, 1, "選擇要放到牌庫頂的相手ゼクス（コスト8以下）"); s.forEach(function(z){ toDeckTop(z); }); },
+			ai: function(u, p){ return oppNormal(p, function(z){ return costOf(z) <= 8; }).length && S.P[p].hand.length >= 3 ? 55 : 0; }},
+		{label: "イグニッション 1 次（沒打出卡時パワー＋4000）", zone: "sq", turn: "own", limit: "turn", P: "ユイ", cost: function(){ return null; },
+			run: async function(u, p){ var pl = await igniteOnce(p); if (!pl && C[u].zone === "sq") { C[u].buffs.push({v: 4000, turn: S.turn}); log(cname(u) + " パワー＋4000", p); } },
+			ai: function(){ return 68; }}
+	]
+};
+// 月夜を彷徨う屍飾神 エンリル（フォースなし：パワー0）
+FX["IG12-090"] = {
+	enter: async function(u, p){ oppNormal(p).filter(function(z){ return false; }).forEach(function(z){ destroy(z); }); sqZexes(opp(p)).filter(function(z){ return isZex(z) && onNormal(z) && hasZekkai(z); }).forEach(function(z){ destroy(z); }); },
+	aiNo: true
+};
+// 精霊樹“百目鬼” ユグドラシル（フォースなし：パワー0，フォースを置けないので効果なし）
+FX["E39-055"] = { enter: async function(u, p){ log("ユグドラシル：沒有フォース，效果不處理", p); }, aiNo: true };
+// シフト共通
+function shiftTarget(sid, z, p){
+	if (C[z].ctrl !== p || !isZex(z) || C[z].shift != null) return false;
+	if (sid === "IG14-087") return hasColor(z, "緑") && powerOf(z) >= 11000;
+	return isDragon(z) && costOf(z) >= 5;
+}
+function shiftCond(sid, p){ if (sid === "IG14-087") return canPay(p, {cols: ["緑"], n: 2}); return S.P[p].res.length >= 5; }
+// 【奸雄招来】和修吉
+FX["IG14-087"] = {
+	onShift: async function(z, p){
+		if (powerOf(z) < 15000) return;
+		var sl = S.P[p].res.filter(function(x){ return C[x].sleep; }).slice(0, 2);
+		sl.forEach(function(x){ C[x].sleep = false; });
+		if (sl.length) log("和修吉：リブート " + sl.length + " 張リソース", p);
+	},
+	onKill: async function(z, p){
+		for (var i = 0; i < 2 && S.P[p].deck.length; i++) moveTo(topOf(p), "resSleep");
+		log("和修吉：牌庫上方 2 張以スリープ放進リソース", p);
+		var g = S.P[p].res.filter(function(x){ return isZexKind(R(x).kind) && hasColor(x, "緑"); });
+		var s = await pickCards(p, g, 0, 1, "選リソース中 1 張緑ゼクス回手牌", function(us){ return [aiBestOwn(us)]; });
+		s.forEach(function(x){ moveTo(x, "hand"); log(cname(x) + " 從リソース回到手牌", p); });
+	}
+};
+// 恩愛の『黎明』エンキ
+FX["B31-092"] = {
+	onShift: async function(z, p){
+		if (!pOK(p, "巫女")) return;
+		var t = S.P[p].trash.filter(function(x){ return isZexKind(R(x).kind) && isDragon(x); });
+		var s = await pickCards(p, t, 1, 1, "エンキ：選墓地 1 張[ドラゴン]ゼクス回手牌", function(us){ return [aiBestOwn(us)]; });
+		s.forEach(function(x){ moveTo(x, "hand"); log(cname(x) + " 從墓地回到手牌", p); });
+	}
+};
+// ぴかぴかの新入生テオゴニアス
+FX["E21-034"] = {
+	onShift: async function(z, p){
+		if (!pOK(p, "巫女")) return;
+		if (S.P[p].deck.length) { moveTo(topOf(p), "resSleep"); log("テオゴニアス：牌庫頂以スリープ放進リソース", p); }
+		var t = S.P[p].res.filter(function(x){ return isZexKind(R(x).kind); });
+		var s = await pickCards(p, t, 1, 1, "選リソース中 1 張ゼクス回手牌", function(us){ return [aiBestOwn(us)]; });
+		s.forEach(function(x){ moveTo(x, "hand"); log(cname(x) + " 從リソース回到手牌", p); });
+	}
+};
+// てぃありん☆さんだー
+FX["E50-089"] = {
+	event: async function(u, p){
+		var t = oppNormal(p, function(z){ return C[z].enterTurn === S.turn && (C[z].how === "effect" || C[z].how === "unison") && baseCost(z) <= 3; });
+		var s = await pickOpp(p, t, 1, 1, "選擇要破壞的相手ゼクス（這回合被能力登場、元々コスト3以下）");
+		s.forEach(function(z){ destroy(z); });
+	},
+	acts: [{label: "支付無1：把這張翻回裏向き", zone: "dynaUp", cost: function(){ return {cols: [], n: 1}; },
+		run: async function(u, p){ S.P[p].dynaUp[u] = false; log(cname(u) + " 翻回裏向き", p); }, ai: function(u, p){ return S.tp === p ? 5 : 0; }}]
+};
+// 征展星“ホロロギウム” パーライン
+FX["B48-072"] = {
+	enter: async function(u, p){
+		var cards = lookTop(p, 7);
+		if (cards.length) {
+			var s = await pickCards(p, cards, 0, 2, "看牌庫上方 7 張，選最多 2 張加入手牌", function(us){ return aiTopOwn(us, 2); });
+			s.forEach(function(x){ moveTo(x, "hand"); });
+			shuffle(S.P[p].deck); log("加入手牌 " + s.length + " 張，其餘洗回", p);
+		}
+		var t = oppNormal(p);
+		var b = await pickOpp(p, t, 0, 3, "選最多 3 張相手ノーマルスクエアのゼクス回手牌");
+		b.forEach(function(z){ toHand(z); });
+	}
+};
+// 星界統帥”伍” ヴィヴァーチェ
+FX["E46-053"] = {
+	enter: async function(u, p){
+		var t = oppNormal(p);
+		var s = await pickOpp(p, t, 0, 2, "選最多 2 張要破壞的相手ゼクス");
+		s.forEach(function(z){ destroy(z); });
+	}
+};
+// 青の竜の巫女ユイ∀
+FX["IG02-053"] = {
+	onPlayer: async function(x, p){ S.P[p].lifeShield += 2; log(PN[p] + " 得到ライフシールド 2 個（共 " + S.P[p].lifeShield + "）", p); },
+	acts: [{label: "ユニゾン：與手牌的「運命に抗う者∀ヘリカルフォート」合為 1 張ゼクス（得到シールド 1）", zone: "pl", turn: "own", cost: function(){ return {cols: ["青"], n: 3}; },
+		can: function(u, p){ var P = S.P[p]; return P.pexUp && P.unisonZ == null && P.unisonTurn !== S.turn && P.hand.some(function(x){ return C[x].id === "IG02-038"; }) && emptySquares(p).length > 0; },
+		run: async function(u, p){
+			var P = S.P[p];
+			var h = P.hand.filter(function(x){ return C[x].id === "IG02-038"; });
+			if (!h.length) return;
+			var sqs = emptySquares(p);
+			var i = await chooseSquare(p, sqs, "選擇ユニゾン後登場的格子", h[0]);
+			if (i == null) return;
+			var z = h[0];
+			P.unisonTurn = S.turn; P.pexUp = false; C[u].zone = "unison";
+			C[z].pex = u; P.unisonZ = z;
+			log("ユニゾン！" + cname(u) + " ＋ " + cname(z), p);
+			enterSquare(z, i, "unison", {shield: 1});
+		}, ai: function(){ return 90; }}]
+};
+</script>
+<script>
+/* ---------- デュナミスのプレイ ---------- */
+function dynaOptions(p){
+	var P = S.P[p], out = [];
+	var myMain = S.phase === "MAIN" && S.tp === p && !S.inBattle;
+	P.dyna.forEach(function(u){
+		var k = R(u).kind, up = P.dynaUp[u];
+		if (up) return;
+		if (k === "ゼクス エクストラ") {
+			if (!myMain || P.extraTurn === S.turn) return;
+			if (FX[C[u].id] && FX[C[u].id].dynaCan && !FX[C[u].id].dynaCan(u, p)) return;
+			if (!canPay(p, playCostSpec(p, u)) || !playSquares(p, u).length) return;
+			out.push({u: u, label: "從デュナミス打出（" + costTxt(playCostSpec(p, u)) + "）", run: function(){ return playCard(p, u, "dyna"); }});
+		} else if (k === "アセンション エクストラ") {
+			if (!myMain || P.extraTurn === S.turn || P.anexUsed || S.sq[psOf(p)].z != null) return;
+			if (!canPay(p, playCostSpec(p, u))) return;
+			out.push({u: u, label: "打出アセンション エクストラ（" + costTxt(playCostSpec(p, u)) + "，整場 1 次）", run: function(){ return playCard(p, u, "dyna"); }});
+		} else if (k === "イベント エクストラ") {
+			if (!(myMain || S.inBattle) || P.extraTurn === S.turn) return;
+			if (C[u].id === "E50-089" && !oppNormal(p, function(z){ return C[z].enterTurn === S.turn && (C[z].how === "effect" || C[z].how === "unison") && baseCost(z) <= 3; }).length) return;
+			var normal = canPay(p, playCostSpec(p, u)), alt = P.hand.length >= 2;
+			if (normal) out.push({u: u, label: "打出イベント エクストラ（" + costTxt(playCostSpec(p, u)) + "）", run: function(){ return playCard(p, u, "dyna"); }});
+			if (alt) out.push({u: u, label: "打出イベント エクストラ（改為把手牌 2 張放到牌庫底）", run: async function(){
+				S.altPay = async function(){ var s = await pickCards(p, P.hand.slice(), 2, 2, "選 2 張手牌放到牌庫底", function(us){ return aiDiscard(p, us, 2); }); if (s.length < 2) return false; s.forEach(function(x){ detach(x); C[x].zone = "temp"; }); await putOrdered(p, s, "bottom"); return true; };
+				return playCard(p, u, "dyna");
+			}});
+		} else if (k === "シフト") {
+			if (!myMain || P.shiftTurn === S.turn) return;
+			if (sqZexes(p).some(function(z){ return C[z].shift != null; })) return;
+			if (!shiftCond(C[u].id, p)) return;
+			var tg = sqZexes(p).filter(function(z){ return shiftTarget(C[u].id, z, p); });
+			if (!tg.length) return;
+			out.push({u: u, label: "シフト（" + (C[u].id === "IG14-087" ? "支付緑2" : "リソース5張以上") + "）", run: function(){ return playShift(p, u); }});
+		}
+	});
+	// デュナミスの起動能力（破天降臨、てぃありん）
+	P.dyna.forEach(function(u){ actsOf(u).forEach(function(it){ if (S.inBattle && it.a.zone === "dynaUp") return; if (actUsable(p, it)) out.push({u: u, label: it.a.label, run: function(){ return useAct(p, it); }, act: it}); }); });
+	return out;
+}
+async function playShift(p, s){
+	var P = S.P[p], id = C[s].id;
+	var tg = sqZexes(p).filter(function(z){ return shiftTarget(id, z, p); });
+	var t = await pickCards(p, tg, 1, 1, "選擇要シフト的ゼクス", function(us){ return [aiBestOwn(us)]; });
+	if (!t.length) return false;
+	if (id === "IG14-087") { var ps = await choosePayment(p, {cols: ["緑"], n: 2}, "和修吉 的剣臨条件"); if (!ps) return false; commitPay(p, ps); }
+	var z = t[0];
+	detach(s); C[s].zone = "shift"; C[z].shift = s; P.shiftTurn = S.turn;
+	log(PN[p] + " シフト：" + cname(s) + " → " + cname(z), p);
+	if (FX[id] && FX[id].onShift) pushTrig(p, z, "shift", FX[id].onShift, R(s).name + "（シフト時）");
+	return true;
+}
+
+/* ---------- バトルのイベントステップ ---------- */
+function eventOptions(p){
+	var out = [], P = S.P[p];
+	P.hand.forEach(function(u){ if (R(u).kind === "イベント" && canPay(p, playCostSpec(p, u))) out.push({u: u, label: "打出 " + R(u).name + "（" + costTxt(playCostSpec(p, u)) + "）", run: function(){ return playCard(p, u, "hand"); }}); });
+	dynaOptions(p).forEach(function(o){ out.push(o); });
+	allActs(p).forEach(function(it){ if (C[it.u].zone === "dyna") return; out.push({u: it.u, label: R(it.src).name + "：" + it.a.label, run: function(){ return useAct(p, it); }}); });
+	return out;
+}
+async function eventPriority(p){
+	if (p === CPU || window.__autoHuman) return await aiEventPriority(p);
+	var opts = eventOptions(p);
+	if (!opts.length) return false;
+	var k = await choose(p, {k: "menu", text: "バトルのイベントステップ：要使用イベント或能力嗎？", items: opts.map(function(o){ return {label: o.label, u: o.u}; }), cancel: "不使用（パス）"});
+	if (k == null || k < 0) return false;
+	var r = await opts[k].run();
+	return !!r || r === undefined;
+}
+
+/* =====================================================================
+   CPU（電腦）
+   ===================================================================== */
+function aiCardValue(u){
+	var r = R(u), v = baseCost(u);
+	if (isZexKind(r.kind)) v += 3;
+	if (r.kind === "イベント") v += 4;
+	if (C[u].id === "IG02-038") v += 6;
+	return v;
+}
+function aiBestTarget(list){ return list.slice().sort(function(a, b){ return (costOf(b) * 100000 + powerOf(b)) - (costOf(a) * 100000 + powerOf(a)); })[0]; }
+function aiTopTargets(list, n, me){
+	if (me == null) me = S.tp;
+	var ps = psOf(me), atk = S.inBattle && S.battleUnits ? S.battleUnits[0] : null;
+	var sc = function(a){ return (a === atk ? 1e8 : 0) + (adj(C[a].sq).indexOf(ps) >= 0 ? 1e6 : 0) + costOf(a) * 1e4 + powerOf(a); };
+	var sorted = list.slice().sort(function(a, b){ return sc(b) - sc(a); });
+	return sorted.slice(0, n);
+}
+function aiBestOwn(list){ return list.slice().sort(function(a, b){ return aiCardValue(b) - aiCardValue(a); })[0]; }
+function aiTopOwn(list, n){ return list.slice().sort(function(a, b){ return aiCardValue(b) - aiCardValue(a); }).slice(0, n); }
+function aiWorstOwn(list){ return list.slice().sort(function(a, b){ return aiCardValue(a) - aiCardValue(b); })[0]; }
+function aiWorstN(list, n){ return list.slice().sort(function(a, b){ return powerOf(a) - powerOf(b); }).slice(0, n); }
+function aiPickCharge(us, n){ var a = us.slice().sort(function(x, y){ return (hasIGIcon(x) ? 1 : 0) - (hasIGIcon(y) ? 1 : 0); }); return a.slice(0, n); }
+function aiDiscard(p, us, n){ return us.slice().sort(function(a, b){ return aiCardValue(a) - aiCardValue(b); }).slice(0, n); }
+function aiResPick(p, us){
+	var rc = S.P[p].res.length;
+	var a = us.slice().sort(function(x, y){
+		var vx = (isGear(x) ? -3 : 0) + (baseCost(x) > rc + 3 ? -2 : 0) + aiCardValue(x) * .3;
+		var vy = (isGear(y) ? -3 : 0) + (baseCost(y) > rc + 3 ? -2 : 0) + aiCardValue(y) * .3;
+		return vx - vy;
+	});
+	return [a[0]];
+}
+function aiMulligan(p){ return function(){ return !S.P[p].hand.some(function(u){ return isZexKind(R(u).kind) && baseCost(u) <= 4; }); }; }
+function aiWantPlay(p, u){ if (isZexKind(R(u).kind)) return aiReplaceOK(p, u); return true; }
+function aiPlaySquare(p, u, sqs){
+	var ops = psOf(opp(p)), myps = psOf(p), un = S.P[opp(p)].unisonZ;
+	var empty = sqs.filter(function(i){ return S.sq[i].z == null; });
+	var score = function(i){
+		var s = 0;
+		if (un != null && C[un].zone === "sq" && adj(i).indexOf(C[un].sq) >= 0) s += 14;
+		if (adj(i).indexOf(ops) >= 0) s += (un != null ? 4 : 10);
+		if (i === 4) s += 3;
+		if (i === myps) s += (S.sq[myps].z == null ? 6 : -20);
+		if (S.sq[i].link && S.sq[i].link.owner === p) s += 1;
+		return s;
+	};
+	if (empty.length) return empty.slice().sort(function(a, b){ return score(b) - score(a); })[0];
+	// 沒有空格：換掉價值最低的自己ゼクス（不換ユニゾン）
+	var repl = sqs.filter(function(i){ var z = S.sq[i].z; return z != null && z !== S.P[p].unisonZ; });
+	if (!repl.length) return sqs[0];
+	return repl.sort(function(a, b){ return costOf(S.sq[a].z) - costOf(S.sq[b].z); })[0];
+}
+function aiReplaceOK(p, u){
+	var sqs = playSquares(p, u);
+	if (sqs.some(function(i){ return S.sq[i].z == null; })) return true;
+	var i = aiPlaySquare(p, u, sqs), z = S.sq[i].z;
+	return z == null || (z !== S.P[p].unisonZ && costOf(z) + 2 <= baseCost(u));
+}
+function aiLinkSquare(p){ var e = [0, 1, 2, 3, 4, 5, 6, 7, 8].filter(function(i){ return S.sq[i].z == null && i !== psOf(opp(p)); }); return e.length ? aiPlaySquare(p, null, e) : 4; }
+async function aiResource(p){
+	var P = S.P[p];
+	if (P.res.length >= 9 || P.hand.length <= 1) { log(PN[p] + " 不放リソース", p); return; }
+	var u = aiResPick(p, P.hand)[0];
+	moveTo(u, "res"); log(PN[p] + " 把 " + cname(u) + " 放進リソース", p);
+}
+async function aiIgnition(p){
+	var P = S.P[p], keep = 0;
+	while (P.charge.length > keep && S.winner == null) {
+		await cpuWait();
+		await igniteFromCharge(p, P.charge[0]);
+		render();
+	}
+}
+// 打出候選（分數）
+function aiCandidates(p){
+	var P = S.P[p], out = [];
+	P.hand.forEach(function(u){
+		var k = R(u).kind;
+		if (!canPlayFromHand(p, u)) return;
+		if (isZexKind(k) && aiReplaceOK(p, u)) out.push({s: 20 + baseCost(u) * 6 + (FX[C[u].id] && FX[C[u].id].enter ? 4 : 0), run: function(){ return playCard(p, u, "hand"); }, lab: R(u).name});
+		else if (k === "イベント") { if (oppNormal(p, function(z){ return powerOf(z) <= 9000; }).length) out.push({s: 30, run: function(){ return playCard(p, u, "hand"); }, lab: R(u).name}); }
+	});
+	allActs(p).forEach(function(it){
+		var sc = it.a.ai ? it.a.ai(it.u, p) : 20;
+		if (sc > 0) out.push({s: sc, run: function(){ return useAct(p, it); }, lab: it.a.label});
+	});
+	dynaOptions(p).forEach(function(o){
+		if (o.act) return;
+		var u = o.u, id = C[u].id, k = R(u).kind, s = 0;
+		if (FX[id] && FX[id].aiNo) return;
+		if (k === "ゼクス エクストラ") {
+			s = 25 + baseCost(u) * 5;
+			if (id === "E34-052") s = sqZexes(opp(p)).filter(function(z){ return isZex(z) && costOf(z) <= 7; }).length >= 2 && P.charge.length >= 3 ? 90 : 0;
+			if (id === "E37-055" || id === "IG02-098") s -= 10;
+			if (P.hand.some(function(h){ return canPlayFromHand(p, h) && isZexKind(R(h).kind) && baseCost(h) >= 6; })) s -= 15;
+		} else if (k === "シフト") s = 45;
+		else if (k === "イベント エクストラ") s = oppNormal(p, function(z){ return C[z].enterTurn === S.turn && (C[z].how === "effect" || C[z].how === "unison") && baseCost(z) <= 3; }).length ? 40 : 0;
+		else if (k === "アセンション エクストラ") s = 0;   // 回合最後保護用
+		if (s > 0) out.push({s: s, run: o.run, lab: o.label + " " + R(u).name});
+	});
+	return out.sort(function(a, b){ return b.s - a.s; });
+}
+async function cpuDo(fn){ await cpuWait(); try { await fn(); } catch (e) { console.error(e); log("⚠ CPU 處理錯誤：" + esc(e.message)); } await resolveTriggers(); render(); }
+async function aiMain(p){
+	var P = S.P[p], guard = 0, fails = {};
+	while (S.winner == null && guard++ < 40) {
+		var cand = aiCandidates(p).filter(function(c){ return !fails[c.lab]; });
+		if (!cand.length) break;
+		var c = cand[0], ok = false;
+		await cpuDo(async function(){ ok = await c.run(); });
+		if (!ok) fails[c.lab] = 1;
+	}
+	// 攻擊
+	guard = 0;
+	while (S.winner == null && guard++ < 20) {
+		var atk = aiPickAttack(p);
+		if (!atk) break;
+		S.battleUnits = [atk.a, atk.t.u].filter(function(x){ return x != null; });
+		await cpuDo(async function(){ await doBattle(p, atk.a, atk.t); });
+		S.battleUnits = null;
+	}
+	// 保護自己的プレイヤースクエア
+	if (S.winner == null && S.sq[psOf(p)].z == null) {
+		var zd = P.hand.find(function(u){ return actsOf(u).some(function(it){ return it.a.label.indexOf("ゼクステンド") >= 0 && actUsable(p, it); }); });
+		if (zd) { var it = actsOf(zd).find(function(x){ return x.a.label.indexOf("ゼクステンド") >= 0; }); await cpuDo(function(){ return useAct(p, it); }); }
+		else {
+			var an = dynaOptions(p).find(function(o){ return R(o.u).kind === "アセンション エクストラ"; });
+			if (an) await cpuDo(an.run);
+			else {
+				var asc = P.hand.find(function(u){ return isAscKind(R(u).kind) && canPlayFromHand(p, u); });
+				if (asc) await cpuDo(function(){ return playCard(p, asc, "hand"); });
+			}
+		}
+	}
+}
+function aiPickAttack(p){
+	var best = null, un = S.P[opp(p)].unisonZ, noDmg = un != null && C[un].zone === "sq";
+	sqZexes(p).forEach(function(a){
+		attackTargets(a).forEach(function(t){
+			var s;
+			if (t.player != null) s = noDmg ? -1 : 1000 + powerOf(a) / 1000;
+			else {
+				var d = t.u, sh = C[d].shield || 0, need = sh > 0 ? Infinity : powerOf(d) - C[d].dmg;
+				var kill = powerOf(a) >= need;
+				var onPS = C[d].sq === psOf(opp(p));
+				var isUn = d === un;
+				s = (kill ? 300 + costOf(d) * 10 : 0) + (onPS ? 200 : 0) + (sh > 0 && onPS ? 150 : 0);
+				if (isUn) s += 500 + (sh > 0 ? 100 : 0);
+				if (!kill && !onPS && !isUn) s = -1;
+				if (isAsc(d) && !onPS) s = -1;
+				// ユニゾン相手：シールドを割る役は低パワーから
+				if (isUn && sh > 0) s -= powerOf(a) / 1000;
+			}
+			if (s > 0 && (!best || s > best.s)) best = {s: s, a: a, t: t};
+		});
+	});
+	return best;
+}
+async function aiEventPriority(p){
+	await sleepMs(80);
+	var P = S.P[p];
+	if (!S.battleUnits || S.tp === p) return false;
+	var atk = S.battleUnits[0];
+	if (atk == null || C[atk].zone !== "sq") return false;
+	var defending = S.battleUnits.length === 1 || (S.battleUnits[1] != null && C[S.battleUnits[1]].ctrl === p);
+	if (!defending) return false;
+	// 世界を絆ぐ約束：攻擊者回手牌
+	if (onNormal(atk) && powerOf(atk) <= 9000 && sel(atk)) {
+		var ev = P.hand.find(function(u){ return C[u].id === "B45-044" && canPay(p, playCostSpec(p, u)); });
+		if (ev) { log(PN[p] + " 在イベントステップ使用 " + cname(ev), p); await playCard(p, ev, "hand"); return true; }
+	}
+	// ウィズダムギフト：攻擊者放到牌庫頂
+	var wg = allActs(p).find(function(it){ return C[it.u].id === "IG12-063" && C[it.u].zone === "sq"; });
+	if (wg && onNormal(atk) && costOf(atk) <= 8 && sel(atk) && !sameName(atk, wg.u)) { await useAct(p, wg); return true; }
+	return false;
+}
+</script>
+<script>
+/* =====================================================================
+   UI
+   ===================================================================== */
+function img(u){ return IMG_BASE + R(u).src; }
+function cardImgTag(u, cls){ return '<span class="fbn">' + esc(R(u).name) + '</span><img src="' + esc(img(u)) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">'; }
+function nameTag(u){ return '<div class="nm">' + esc(R(u).name) + '</div>'; }
+
+/* ---------- choose ---------- */
+function choose(p, spec){
+	if (p === CPU || window.__autoHuman) {
+		var v;
+		if (typeof spec.ai === "function") v = spec.ai(spec.uids);
+		else if (spec.ai !== undefined) v = spec.ai;
+		else if (spec.k === "yn") v = false;
+		else if (spec.k === "opt") v = 0;
+		else if (spec.k === "pick" || spec.k === "order") v = spec.uids.slice(0, spec.min || 0);
+		else if (spec.k === "sq") v = spec.squares[0];
+		else if (spec.k === "menu") v = -1;
+		if (spec.k === "pick") {
+			v = (v || []).filter(function(x){ return x != null && spec.uids.indexOf(x) >= 0; });
+			if (v.length < (spec.min || 0)) spec.uids.forEach(function(x){ if (v.length < spec.min && v.indexOf(x) < 0) v.push(x); });
+			if (spec.max != null && v.length > spec.max) v = v.slice(0, spec.max);
+		}
+		if (spec.k === "order") { var vv = (v || []).filter(function(x){ return spec.uids.indexOf(x) >= 0; }); spec.uids.forEach(function(x){ if (vv.indexOf(x) < 0) vv.push(x); }); v = vv; }
+		if (spec.k === "sq" && spec.squares.indexOf(v) < 0) v = spec.squares[0];
+		return Promise.resolve(v);
+	}
+	return humanAsk(spec);
+}
+function showModal(title, body, buttons){
+	$("mT").innerHTML = title; $("mB").innerHTML = body;
+	$("mF").innerHTML = "";
+	(buttons || []).forEach(function(b){ var e = document.createElement("button"); e.className = "btn" + (b.cls ? " " + b.cls : ""); e.innerHTML = b.label; e.onclick = b.fn; if (b.dis) e.disabled = true; $("mF").appendChild(e); });
+	$("mask").classList.add("on");
+}
+function closeModal(){ $("mask").classList.remove("on"); }
+function pcTag(u, on, ord, back){
+	return '<div class="pc' + (on ? " on" : "") + '" data-u="' + u + '" onmouseenter="pv(' + u + ')">' + (back ? '<div class="lback" style="width:92px;height:128px;border-radius:6px"></div>' : cardImgTag(u)) + (ord ? '<span class="ord">' + ord + '</span>' : '') + '<div>' + (back ? "" : esc(R(u).name)) + '</div></div>';
+}
+function humanAsk(spec){
+	return new Promise(function(res){
+		var fin = function(v){ closeModal(); res(v); render(); };
+		var title = esc(spec.title || "選擇");
+		var cardHtml = spec.card ? '<div class="pick">' + pcTag(spec.card) + '</div>' : "";
+		if (spec.k === "yn") {
+			showModal(title, esc(spec.text) + cardHtml + (spec.showHand ? '<div class="pick">' + S.P[HUMAN].hand.map(function(u){ return pcTag(u); }).join("") + '</div>' : ""), [{label: "否", fn: function(){ fin(false); }}, {label: "是", cls: "pri", fn: function(){ fin(true); }}]);
+			return;
+		}
+		if (spec.k === "opt") {
+			showModal(title, esc(spec.text) + cardHtml, spec.opts.map(function(o, i){ return {label: esc(o), cls: i === 0 ? "pri" : "", fn: function(){ fin(i); }}; }));
+			return;
+		}
+		if (spec.k === "menu") {
+			var h = '<div style="margin-bottom:8px">' + esc(spec.text || "") + '</div><div class="menu">' + spec.items.map(function(it, i){ return '<button data-i="' + i + '"' + (it.u != null ? ' onmouseenter="pv(' + it.u + ')"' : '') + '>' + esc(it.label) + (it.u != null ? '<small>' + esc(R(it.u).name) + '</small>' : '') + '</button>'; }).join("") + '</div>';
+			showModal(title, h, spec.noCancel ? [] : [{label: esc(spec.cancel || "取消"), fn: function(){ fin(-1); }}]);
+			document.querySelectorAll("#mB .menu button").forEach(function(b){ b.onclick = function(){ fin(+b.dataset.i); }; });
+			return;
+		}
+		if (spec.k === "pick" || spec.k === "order") {
+			var sel = [], min = spec.k === "order" ? spec.uids.length : (spec.min || 0), max = spec.k === "order" ? spec.uids.length : (spec.max == null ? 1 : spec.max);
+			var draw = function(){
+				var hh = '<div>' + esc(spec.text) + '</div><div style="color:#888;font-size:12px">' + (spec.k === "order" ? "依序點選全部" : (min === max ? "選 " + max + " 張" : "選 " + (min ? min + "〜" : "最多 ") + max + " 張")) + '</div><div class="pick">';
+				spec.uids.forEach(function(u){ var k = sel.indexOf(u); hh += pcTag(u, k >= 0, spec.k === "order" && k >= 0 ? k + 1 : 0); });
+				hh += '</div>';
+				var ok = sel.length >= Math.min(min, spec.uids.length) && sel.length <= max;
+				showModal(title, hh, [{label: spec.k === "order" ? "照原順序" : "清除", fn: function(){ if (spec.k === "order") fin(spec.uids.slice()); else { sel = []; draw(); } }}, {label: "決定（" + sel.length + "）", cls: ok ? "pri" : "", dis: !ok, fn: function(){ fin(sel.slice()); }}]);
+				document.querySelectorAll("#mB .pc").forEach(function(e){ e.onclick = function(){ var u = +e.dataset.u, i = sel.indexOf(u); if (i >= 0) sel.splice(i, 1); else if (max === 1 && spec.k !== "order") sel = [u]; else if (sel.length < max) sel.push(u); draw(); }; });
+			};
+			draw(); return;
+		}
+		if (spec.k === "life") {
+			var L = S.P[spec.p].life;
+			var hb = '<div>' + esc(spec.text) + '</div><div class="pick">' + L.map(function(u, i){ return '<div class="pc" data-u="' + u + '"><div class="lback" style="width:92px;height:128px;border-radius:6px"></div><div>第 ' + (i + 1) + ' 張</div></div>'; }).join("") + '</div>';
+			showModal(title, hb, []);
+			document.querySelectorAll("#mB .pc").forEach(function(e){ e.onclick = function(){ fin(+e.dataset.u); }; });
+			return;
+		}
+		if (spec.k === "pay") {
+			var pp = spec.p, sp = spec.spec, psel = spec.auto.slice();
+			var avail = S.P[pp].res.filter(function(u){ return !C[u].sleep; });
+			var drawPay = function(){
+				var ok = payValid(psel, sp);
+				var hh = '<div>需要支付：<b>' + esc(costTxt(sp)) + '</b>（' + (sp.cols && sp.cols.length ? "需要含 " + esc(sp.cols.join("、")) + " 色" + (sp.cols.length > sp.n ? "其中 " + sp.n + " 種" : "") + "，" : "") + '共 ' + sp.n + ' 張）</div>' +
+					'<div style="color:#888;font-size:12px">已預先選好建議的組合，點卡片可以更改（選 ' + psel.length + ' / ' + sp.n + ' 張）</div><div class="pick">';
+				avail.forEach(function(u){
+					var on = psel.indexOf(u) >= 0, cl = colorsOf(u);
+					hh += '<div class="pc' + (on ? " on" : "") + '" data-u="' + u + '" onmouseenter="pv(' + u + ')">' + cardImgTag(u) + '<div>' + esc(R(u).name) + '<br><b>' + (cl.length ? esc(cl.join("")) : "無色") + '</b></div></div>';
+				});
+				hh += '</div>';
+				showModal(esc(spec.title || "支付コスト"), hh, [{label: "取消", fn: function(){ fin(null); }}, {label: ok ? "支付" : "這個組合付不出來", cls: ok ? "pri" : "", dis: !ok, fn: function(){ fin(psel.slice()); }}]);
+				document.querySelectorAll("#mB .pc").forEach(function(e){ e.onclick = function(){ var u = +e.dataset.u, i = psel.indexOf(u); if (i >= 0) psel.splice(i, 1); else if (psel.length < sp.n) psel.push(u); else { psel.shift(); psel.push(u); } drawPay(); }; });
+			};
+			drawPay(); return;
+		}
+		if (spec.k === "sq") {
+			S.sqPick = {squares: spec.squares, text: spec.text, res: function(v){ S.sqPick = null; res(v); render(); }};
+			render();
+			return;
+		}
+		fin(null);
+	});
+}
+
+/* ---------- プレビュー ---------- */
+function fmtText(t){
+	return esc(t).replace(/&lt;br&gt;/g, "<br>").replace(/(≪(?:自|常|起|S|イベント)≫)/g, "<b style='color:#1565c0'>$1</b>").replace(/(【(?:有効|誘発|効果|コスト|P)】)/g, "<b style='color:#6a1b9a'>$1</b>");
+}
+var PVU = null;
+function pv(u){
+	if (u == null || !C[u]) return;
+	PVU = u;
+	var c = C[u], r = R(u);
+	var hidden = (c.zone === "hand" && c.owner === CPU && !$("optShowCpu").checked) || c.zone === "life" || c.zone === "deck" || (c.zone === "dyna" && c.owner === CPU && !S.P[CPU].dynaUp[u]) || c.faceDown;
+	if (hidden) { $("pv").innerHTML = '<span style="color:#999">（非公開）</span>'; return; }
+	var h = '<img src="' + esc(img(u)) + '" onerror="this.style.display=\'none\'">';
+	h += '<b>' + esc(r.name) + '</b><br><span style="color:#777">' + esc(kindOf(u)) + (r.color ? "｜" + esc(r.color) : "") + (r.cost !== "" ? "｜コスト " + esc(c.zone === "sq" ? costOf(u) : r.cost) : "") + (r.power !== "" && isZexKind(kindOf(u)) ? "｜パワー " + (c.zone === "sq" ? powerOf(u) : r.power) : "") + (r.race ? "｜[" + esc(racesOf(u).join("/")) + "]" : "") + '</span>';
+	if (c.zone === "sq") h += '<br><span style="color:#c62848">' + (c.dmg ? "傷害 " + c.dmg + "　" : "") + (c.shield ? "シールド " + c.shield + "　" : "") + (c.sleep ? "スリープ" : "リブート") + (hasZekkai(u) ? "　絶界" : "") + '</span>';
+	h += '<div style="margin-top:6px">' + fmtText(r.text) + '</div>';
+	if (c.shift != null) h += '<hr><b>シフト：' + esc(R(c.shift).name) + '</b><div>' + fmtText(R(c.shift).text) + '</div>';
+	if (c.pex != null) h += '<hr><b>ユニゾン：' + esc(R(c.pex).name) + '</b><div>' + fmtText(R(c.pex).text) + '</div>';
+	$("pv").innerHTML = h;
+}
+
+/* ---------- 描画 ---------- */
+var PH_NAME = {SETUP: "準備", REBOOT: "リブート", DRAW: "ドロー", RESOURCE: "リソース", IGNITION: "イグニッション", MAIN: "メイン", END: "エンド"};
+function miniCard(u, opts){
+	opts = opts || {};
+	var c = C[u];
+	return '<div class="mc' + (c.sleep ? " sleep" : "") + '" onmouseenter="pv(' + u + ')"' + (opts.click ? ' onclick="' + opts.click + '"' : '') + '>' + cardImgTag(u) + '</div>';
+}
+function zoneRow(p){
+	var P = S.P[p], mine = p === HUMAN, h = '<div class="prow">';
+	h += '<span class="pname p' + p + '">' + PN[p] + (S.tp === p ? " ▶" : "") + '</span>';
+	h += '<div class="pile"><span>ライフ</span><div class="lifebox">' + P.life.map(function(){ return '<span class="lback"></span>'; }).join("") + (P.lifeShield ? '<span class="shieldb">🛡' + P.lifeShield + '</span>' : '') + '</div></div>';
+	h += '<div class="pile"><span>デッキ</span><b>' + P.deck.length + '</b></div>';
+	h += '<div class="pile' + (mine && S.human && S.human.ph === "IGNITION" && P.charge.length ? " hot" : "") + '" onclick="openZone(' + p + ',\'charge\')"><span>チャージ</span><b>' + P.charge.length + '/4</b></div>';
+	h += '<div class="pile" onclick="openZone(' + p + ',\'trash\')"><span>トラッシュ</span><b>' + P.trash.length + '</b></div>';
+	h += '<div class="pile" onclick="openZone(' + p + ',\'dyna\')"><span>デュナミス</span><b>' + P.dyna.length + '</b></div>';
+	var pexTxt = P.pex == null ? "" : (P.unisonZ != null ? "ユニゾン中" : (P.pexUp ? "表向き" : "裏向き"));
+	h += '<div class="pile" onclick="openPlayer(' + p + ')" onmouseenter="pv(' + (P.pexUp && P.pex != null ? P.pex : P.player) + ')"><span>プレイヤー</span><div style="font-size:11px">ユイ∀：' + pexTxt + '</div></div>';
+	if (!mine) {
+		var show = $("optShowCpu").checked;
+		h += '<div class="pile" style="cursor:default"><span>手牌 ' + P.hand.length + '</span><div style="display:flex;gap:2px;flex-wrap:wrap;max-width:330px">' + P.hand.map(function(u){ return show ? miniCard(u) : '<span class="hback"></span>'; }).join("") + '</div></div>';
+	}
+	h += '</div>';
+	h += '<div class="resrow"><span class="lab">リソース ' + P.res.length + '<br>(可用 ' + P.res.filter(function(u){ return !C[u].sleep; }).length + ')</span>' + P.res.map(function(u){ return miniCard(u); }).join("") + '</div>';
+	return h;
+}
+function boardHtml(){
+	var order = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+	var hl = S.sqPick ? S.sqPick.squares : (S.atkSel ? [] : []);
+	var tg = S.atkSel ? S.atkSel.targets.map(function(t){ return t.sq; }) : [];
+	var h = '<div class="board">';
+	order.forEach(function(i){
+		var s = S.sq[i], cls = "sq" + (i === 1 || i === 7 ? " ps" : "") + (hl.indexOf(i) >= 0 ? " hl" : "") + (tg.indexOf(i) >= 0 ? " tg" : "");
+		var lab = ["", "電腦 P", "", "", "", "", "", "你的 P", ""][i];
+		h += '<div class="' + cls + '" onclick="sqClick(' + i + ')"><span class="sl">' + lab + '</span>';
+		if (i === 1 || i === 7) { var pp = i === 7 ? 0 : 1, pu = S.P[pp].player; if (pu != null) h += '<div class="plc" onmouseenter="pv(' + (S.P[pp].pexUp && S.P[pp].pex != null ? S.P[pp].pex : pu) + ')">' + cardImgTag(S.P[pp].pexUp && S.P[pp].pex != null ? S.P[pp].pex : pu) + '</div>'; }
+		if (s.z != null) {
+			var u = s.z, c = C[u];
+			h += '<div class="zc ' + (c.ctrl === HUMAN ? "mine" : "theirs") + (c.sleep ? " sleep" : "") + '" onmouseenter="pv(' + u + ')" onclick="event.stopPropagation();zcClick(' + u + ')">';
+			h += c.faceDown ? '<div class="lback" style="width:100%;height:100%"></div>' : cardImgTag(u);
+			if (!c.faceDown) {
+				if (isZex(u)) h += '<div class="pw">' + powerOf(u) + (c.dmg ? ' <span class="dmg">-' + c.dmg + '</span>' : '') + (c.shift != null ? " ⇧" : "") + (c.pex != null ? " ∀" : "") + '</div>';
+				else h += '<div class="pw">アセンション</div>';
+				if (c.shield) h += '<span class="sh">🛡' + c.shield + '</span>';
+			}
+			h += '</div>';
+		}
+		if (s.link) h += '<span class="link">リンク(' + (s.link.owner === HUMAN ? "你" : "電腦") + ')</span>';
+		h += '</div>';
+	});
+	return h + '</div>';
+}
+function render(){
+	if (!S || !$("field")) return;
+	$("turnInfo").innerHTML = "第 " + S.turn + " 回合｜" + (S.tp === HUMAN ? "你的回合" : "電腦的回合") + "｜" + (PH_NAME[S.phase] || "") + (S.inBattle ? "（バトル）" : "");
+	var h = zoneRow(CPU) + boardHtml() + zoneRow(HUMAN);
+	// 操作列
+	h += '<div id="actBar"><span id="phaseLbl">' + (PH_NAME[S.phase] || "") + '</span>';
+	if (S.sqPick) h += '<span id="hint">' + esc(S.sqPick.text) + '（點綠框格子）</span><button class="btn" onclick="S.sqPick.res(null)">取消</button>';
+	else if (S.atkSel) h += '<span id="hint">選擇攻擊目標（橘框）</span><button class="btn" onclick="S.atkSel=null;render()">取消</button>';
+	else if (BUSY) h += '<span id="hint">處理中…</span>';
+	else if (S.human && S.tp === HUMAN) {
+		if (S.human.ph === "RESOURCE") h += '<span id="hint">點手牌放進リソース（最多 1 張）</span><button class="btn pri" onclick="endHumanPhase()">不放，下一步 ›</button>';
+		if (S.human.ph === "IGNITION") h += '<span id="hint">チャージ ' + S.P[HUMAN].charge.length + ' 張</span>' + (S.P[HUMAN].charge.length ? '<button class="btn pri" onclick="humanIgnite()">イグニッション</button>' : '') + '<button class="btn" onclick="endHumanPhase()">結束イグニッション ›</button>';
+		if (S.human.ph === "MAIN") h += '<span id="hint">打出卡片、起動能力或攻擊</span><button class="btn pri" onclick="endHumanPhase()">結束回合 ›</button>';
+	} else if (S.winner == null) h += '<span id="hint">' + (S.tp === CPU ? "電腦行動中…" : "") + '</span>';
+	h += '</div>';
+	// 手牌
+	var P = S.P[HUMAN];
+	h += '<div class="hand">' + P.hand.map(function(u){
+		var can = humanHandOptions(u).length > 0;
+		return '<div class="hc' + (can ? " can" : "") + '" onmouseenter="pv(' + u + ')" onclick="handClick(' + u + ')">' + cardImgTag(u) + '</div>';
+	}).join("") + (P.hand.length ? "" : '<span style="color:#999">（沒有手牌）</span>') + '</div>';
+	$("field").innerHTML = h;
+	if (S.reveal && C[S.reveal]) pv(S.reveal);
+	else if (PVU != null && C[PVU]) pv(PVU);
+}
+
+/* ---------- 人類操作 ---------- */
+function humanPhase(ph){
+	if (window.__autoHuman) { var p = HUMAN; if (ph === "RESOURCE") return aiResource(p); if (ph === "IGNITION") return aiIgnition(p); if (ph === "MAIN") return aiMain(p); }
+	return new Promise(function(res){ S.human = {ph: ph, res: res}; render(); }); }
+function endHumanPhase(){ if (BUSY || !S.human) return; var r = S.human.res; S.human = null; S.atkSel = null; render(); r(); }
+async function act(fn){
+	if (BUSY || S.winner != null) return;
+	BUSY = true; render();
+	try { await fn(); await resolveTriggers(); }
+	catch (e) { console.error(e); log("⚠ 錯誤：" + esc(e.message)); }
+	BUSY = false; render();
+	if (S.endAfter) { S.endAfter = false; endHumanPhase(); }
+}
+function humanHandOptions(u){
+	var out = [], p = HUMAN;
+	if (!S.human || BUSY || S.tp !== p) return out;
+	if (S.human.ph === "RESOURCE") { out.push({label: "放進リソース", run: async function(){ moveTo(u, "res"); log("你把 " + cname(u) + " 放進リソース", p); S.endAfter = true; }}); return out; }
+	if (S.human.ph !== "MAIN") return out;
+	if (canPlayFromHand(p, u)) out.push({label: "打出（" + costTxt(playCostSpec(p, u)) + "）", run: function(){ return playCard(p, u, "hand"); }});
+	actsOf(u).forEach(function(it){ if (actUsable(p, it)) out.push({label: it.a.label, run: function(){ return useAct(p, it); }}); });
+	return out;
+}
+function handClick(u){
+	if (S.sqPick || S.atkSel) return;
+	var opts = humanHandOptions(u);
+	if (!opts.length) { pv(u); return; }
+	act(async function(){
+		var k = await choose(HUMAN, {k: "menu", title: R(u).name, text: "", items: opts.map(function(o){ return {label: o.label, u: u}; })});
+		if (k >= 0) await opts[k].run();
+	});
+}
+function zcClick(u){
+	if (S.sqPick) { sqClick(C[u].sq); return; }
+	if (S.atkSel) { sqClick(C[u].sq); return; }
+	pv(u);
+	if (!S.human || S.human.ph !== "MAIN" || BUSY || C[u].ctrl !== HUMAN) return;
+	var opts = [], tg = attackTargets(u);
+	if (tg.length) opts.push({label: "攻擊", run: function(){ S.atkSel = {a: u, targets: tg}; render(); }, sync: true});
+	actsOf(u).forEach(function(it){ if (actUsable(HUMAN, it)) opts.push({label: R(it.src).name + "：" + it.a.label, run: function(){ return useAct(HUMAN, it); }}); });
+	if (!opts.length) return;
+	if (opts.length === 1 && opts[0].sync) { opts[0].run(); return; }
+	choose(HUMAN, {k: "menu", title: R(u).name, text: "", items: opts.map(function(o){ return {label: o.label, u: u}; })}).then(function(k){
+		if (k < 0) return;
+		if (opts[k].sync) opts[k].run(); else act(opts[k].run);
+	});
+}
+function sqClick(i){
+	if (S.sqPick) { if (S.sqPick.squares.indexOf(i) >= 0) S.sqPick.res(i); return; }
+	if (S.atkSel) {
+		var t = S.atkSel.targets.find(function(x){ return x.sq === i; });
+		if (!t) return;
+		var a = S.atkSel.a; S.atkSel = null;
+		act(async function(){ S.battleUnits = [a, t.u].filter(function(x){ return x != null; }); await doBattle(HUMAN, a, t); S.battleUnits = null; });
+	}
+}
+function humanIgnite(){
+	act(async function(){
+		var P = S.P[HUMAN];
+		if (!P.charge.length) return;
+		var s = P.charge.length === 1 ? [P.charge[0]] : await pickCards(HUMAN, P.charge.slice(), 1, 1, "選 1 張チャージ送進墓地，進行イグニッション");
+		if (!s.length) return;
+		await igniteFromCharge(HUMAN, s[0]);
+	});
+}
+function openZone(p, z){
+	if (BUSY || S.sqPick) return;
+	var P = S.P[p], list = zoneArr(p, z), mine = p === HUMAN;
+	var visible = list.filter(function(u){ return z !== "dyna" || mine || P.dynaUp[u]; });
+	var hidden = list.length - visible.length;
+	var opts = [];
+	if (mine && S.tp === HUMAN && S.human) {
+		if (z === "charge") list.forEach(function(u){ actsOf(u).forEach(function(it){ if (actUsable(HUMAN, it)) opts.push({label: it.a.label, u: u, run: function(){ return useAct(HUMAN, it); }}); }); });
+		if (z === "dyna" && S.human.ph === "MAIN") dynaOptions(HUMAN).forEach(function(o){ opts.push({label: o.label, u: o.u, run: o.run}); });
+	}
+	var names = {charge: "チャージ", trash: "トラッシュ", dyna: "デュナミス"};
+	var body = '<div class="pick">' + visible.map(function(u){ return '<div class="pc" onmouseenter="pv(' + u + ')">' + cardImgTag(u) + '<div>' + esc(R(u).name) + (z === "dyna" ? (P.dynaUp[u] ? "（表）" : "（裏）") : "") + '</div></div>'; }).join("") + (hidden ? '<div style="align-self:center;color:#888">裏向き ' + hidden + ' 張</div>' : '') + (list.length ? "" : '<span style="color:#999">（空）</span>') + '</div>';
+	if (opts.length) {
+		body += '<div style="margin-top:10px;font-weight:bold">可以使用：</div><div class="menu">' + opts.map(function(o, i){ return '<button data-i="' + i + '" onmouseenter="pv(' + o.u + ')">' + esc(o.label) + '<small>' + esc(R(o.u).name) + '</small></button>'; }).join("") + '</div>';
+	}
+	showModal(PN[p] + " 的" + names[z] + "（" + list.length + "）", body, [{label: "關閉", fn: closeModal}]);
+	document.querySelectorAll("#mB .menu button").forEach(function(b){ b.onclick = function(){ closeModal(); act(opts[+b.dataset.i].run); }; });
+}
+function openPlayer(p){
+	if (BUSY || S.sqPick) return;
+	var P = S.P[p], opts = [];
+	if (p === HUMAN && S.human && S.human.ph === "MAIN" && P.pex != null) actsOf(P.pex).forEach(function(it){ if (actUsable(HUMAN, it)) opts.push({label: it.a.label, run: function(){ return useAct(HUMAN, it); }}); });
+	var body = '<div class="pick"><div class="pc" onmouseenter="pv(' + P.player + ')">' + cardImgTag(P.player) + '<div>' + esc(R(P.player).name) + '</div></div>';
+	if (P.pex != null) body += '<div class="pc" onmouseenter="pv(' + P.pex + ')">' + ((P.pexUp || p === HUMAN || P.unisonZ != null) ? cardImgTag(P.pex) : '<div class="lback" style="width:92px;height:128px"></div>') + '<div>' + (P.unisonZ != null ? "ユニゾン中" : P.pexUp ? "表向き" : "裏向き（尚未翻開）") + '</div></div>';
+	body += '</div><div>ライフシールド：' + P.lifeShield + '</div>';
+	if (opts.length) body += '<div class="menu" style="margin-top:8px">' + opts.map(function(o, i){ return '<button data-i="' + i + '">' + esc(o.label) + '</button>'; }).join("") + '</div>';
+	showModal(PN[p] + " 的プレイヤー", body, [{label: "關閉", fn: closeModal}]);
+	document.querySelectorAll("#mB .menu button").forEach(function(b){ b.onclick = function(){ closeModal(); act(opts[+b.dataset.i].run); }; });
+}
+
+/* ---------- 開始／結束 ---------- */
+function startGame(){
+	$("scHome").classList.remove("on"); $("scBattle").classList.add("on");
+	$("log").innerHTML = ""; $("winBox").classList.remove("on");
+	BUSY = false;
+	gameLoop().catch(function(e){ console.error(e); log("⚠ 遊戲錯誤：" + esc(e.message)); window.__lastErr = e; });
+}
+function quitBattle(){ location.reload(); }
+$("optShowCpu").addEventListener("change", render);
+document.addEventListener("keydown", function(e){ if (e.key === "Escape" && S) { if (S.atkSel) { S.atkSel = null; render(); } } });
+</script>
+</body>
+</html>
