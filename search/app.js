@@ -991,3 +991,17 @@ applyTheme(); refreshFacetValues(); run();
 	}, true);
 	document.addEventListener('load', function(e){ var img = e.target; if(target(img)){ img._retryN = 0; img._retryOrig = null; } }, true);
 })();
+
+/* ===== 卡片詳細：舊卡原圖只有 260px 寬，放大到和其他卡差不多大（最寬 420px，不超過畫面寬與 62% 高） ===== */
+(function(){
+	var MIN_W = 400, TARGET = 420;
+	function fit(img){
+		if(!img || img.id != 'detailImg') return;
+		var w = img.naturalWidth, h = img.naturalHeight;
+		if(!w || w >= MIN_W){ img.style.width = ''; return; }
+		var box = img.parentElement ? img.parentElement.clientWidth : TARGET;
+		img.style.width = Math.floor(Math.min(TARGET, box, window.innerHeight * 0.62 * w / h)) + 'px';
+	}
+	document.addEventListener('load', function(e){ fit(e.target); }, true);
+	window.addEventListener('resize', function(){ fit(document.getElementById('detailImg')); });
+})();
