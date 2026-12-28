@@ -41,6 +41,9 @@ Z/X -Zillions of enemy X- 的組牌器，以 WIXOSS_deckeditor 系列（WIXOSS �
 2. `python tools/build_data.py <zx_raw.json 路徑>` → 重新產生 `data/zx_*.js`、`js/series_info.js`、`js/ban_list.js`
 
 ## Release note
+20261228 v1.14
+1.search/：黑暗模式下卡片資料表內的按鈕（如「列出專用卡」「關聯卡」）看不到字，改為淺色底深色字
+
 20261228 v1.13
 1.search/：舊卡原圖只有 260px 寬，卡片詳細改為放大到和新卡一樣大（最寬 420px）
 
