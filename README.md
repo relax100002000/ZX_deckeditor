@@ -41,6 +41,9 @@ Z/X -Zillions of enemy X- 的組牌器，以 WIXOSS_deckeditor 系列（WIXOSS �
 2. `python tools/build_data.py <zx_raw.json 路徑>` → 重新產生 `data/zx_*.js`、`js/series_info.js`、`js/ban_list.js`
 
 ## Release note
+20261228 v1.10
+1.主組牌器的卡片庫與牌組加上禁限卡外框（禁止＝紅色實線、制限＝橘色虛線）；search/ 外框樣式統一
+
 20261225 v1.09
 1.新增 battle.html：Z/X 對戰模擬器（vs 電腦），雙方預設使用同一副青の竜の巫女ユイ牌組，卡片效果全自動處理
 2.支付コスト時可自選要橫置的リソース；同時誘發的能力可自選處理順序；ライフシールド消滅時可選擇是否把牌庫頂放進チャージ
