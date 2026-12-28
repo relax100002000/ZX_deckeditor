@@ -41,6 +41,9 @@ Z/X -Zillions of enemy X- 的組牌器，以 WIXOSS_deckeditor 系列（WIXOSS �
 2. `python tools/build_data.py <zx_raw.json 路徑>` → 重新產生 `data/zx_*.js`、`js/series_info.js`、`js/ban_list.js`
 
 ## Release note
+20261228 v1.11
+1.search/：卡片詳細暫不顯示風味文字（フレーバー）
+
 20261228 v1.10
 1.主組牌器的卡片庫與牌組加上禁限卡外框（禁止＝紅色實線、制限＝橘色虛線）；search/ 外框樣式統一
 

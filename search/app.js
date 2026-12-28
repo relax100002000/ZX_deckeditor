@@ -541,7 +541,7 @@ function infoTable(c, art){
 	var sc = setOfId(c[ID]);
 	r('弾', esc(SET_NAMES[sc] ? '[' + sc + '] ' + SET_NAMES[sc] : sc));
 	if(c[TEXT]) rows.push('<tr><td colspan="2">' + formatText(c[TEXT]) + '</td></tr>');
-	if(c[FLAVOR]) rows.push('<tr><td colspan="2" style="color:#7a7385;font-size:13px">' + esc(c[FLAVOR]) + '</td></tr>');
+	// 風味文字（フレーバー）暫不顯示
 	return '<table class="info">' + rows.join('') + '</table>';
 }
 function artsOf(c){
